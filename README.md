@@ -33,6 +33,10 @@ It opens full screen with its own icon and works offline after the first visit. 
 
 ## 2. Android app (APK)
 
+### Fastest: download on your phone
+
+Open this link on your Android phone: https://github.com/Viny1978/caffeineclue/releases/latest/download/CaffeineClue.apk, then tap the file and Install. It always gives the newest build.
+
 ### Option A: let GitHub build it (no Android Studio needed)
 
 1. Create a new GitHub repository and push this whole folder to the `main` branch.

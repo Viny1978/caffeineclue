@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,3 +38,18 @@ jobs:
         with:
           name: CaffeineClue-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk CaffeineClue.apk
+
+      - name: Publish to Releases (fixed phone download link)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: CaffeineClue test build ${{ github.run_number }}
+          body: |
+            Test build of CaffeineClue for Android (debug, not from the Play Store).
+            On your Android phone, tap CaffeineClue.apk below, then Install.
+            Always-newest link: https://github.com/${{ github.repository }}/releases/latest/download/CaffeineClue.apk
+          files: CaffeineClue.apk
+          make_latest: true
