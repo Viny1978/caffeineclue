@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CaffeineClue</string>
+    <string name="title_activity_main">CaffeineClue</string>
+    <string name="package_name">com.duurvextech.caffeineclue</string>
+    <string name="custom_url_scheme">com.duurvextech.caffeineclue</string>
+</resources>

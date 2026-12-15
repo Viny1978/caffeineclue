@@ -1,0 +1,18 @@
+{
+  "name": "caffeineclue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CaffeineClue by DuurveX-Tech: one-glance caffeine meter",
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

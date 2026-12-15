@@ -1,0 +1,7 @@
+{
+  "appId": "com.duurvextech.caffeineclue",
+  "appName": "CaffeineClue",
+  "webDir": "www",
+  "android": { "backgroundColor": "#2a1810" },
+  "ios": { "backgroundColor": "#2a1810", "contentInset": "never" }
+}

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CaffeineClue">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1810">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>CaffeineClue</title>
+<meta name="claude:search" content="CaffeineClue is a one-glance caffeine meter app. You pick a category such as coffee, tea, energy drinks, soda, chocolate or supplements and tap a drink to log it, each labelled low to very high caffeine and the app shows how much caffeine is in your body now, a coffee yes or no verdict, when your focus boost fades, your last call for coffee and when you will be ready to sleep. It has a dark espresso-brown screen with a big gauge, a day curve and large drink buttons, like a minimal caffeine tracker or coffee timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#1a0f0a);--top:#2a1810;--crema:#e9c89f;--ink:light-dark(#22140d,#f3e7dc);--soft:light-dark(#7a6458,#b9a596);--card:light-dark(#fff,#26170f);--line:light-dark(#eadfd5,#3a281e);--ok:#3fbf7f;--warn:#f2a93b;--bad:#e5534b;--v:var(--ok)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--crema);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--top);color:#f6ebe0;padding:calc(14px + env(safe-area-inset-top)) 0 22px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.01em}.brand b{color:var(--crema)}
+.icon{background:transparent;border:1px solid #ffffff2e;border-radius:12px;min-width:44px;height:44px;color:#f6ebe0}
+.verdict{margin:18px 0 6px;display:flex;align-items:center;gap:12px}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--v);box-shadow:0 0 0 6px color-mix(in srgb,var(--v) 25%,transparent);flex:none}
+.verdict h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.05;font-weight:700}
+.why{margin:0 0 14px 30px;color:#d9c6b5;font-size:16px}
+.gauge{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;align-items:center}
+.gauge svg{width:100%;height:auto;display:block}
+.stats{display:grid;gap:10px}
+.st{border-top:1px solid #ffffff1f;padding-top:8px}.st small{display:block;color:#cbb5a2;font-size:13px}.st strong{font-size:22px;font-weight:600}
+@media(max-width:420px){.gauge{grid-template-columns:1fr}.gauge svg{max-width:220px;margin:0 auto}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="bar"><div class="brand">Caffeine<b>Clue</b></div><button class="icon" id="openSet" aria-label="Settings">⚙</button></div>
+  <div class="verdict"><span class="dot" id="dot"></span><h1 id="vTitle">Checking…</h1></div>
+  <p class="why" id="vWhy"></p>
+  <div class="gauge">
+   <svg viewBox="0 0 200 200" id="gSvg" role="img" aria-label="Caffeine in body now"></svg>
+   <div class="stats">
+    <div class="st"><small>Sleep-ready by</small><strong id="sSleep">–</strong></div>
+    <div class="st"><small id="sFocusL">Focus boost</small><strong id="sFocus">–</strong></div>
+    <div class="st"><small>Last call for a coffee</small><strong id="sLast">–</strong></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.sec{padding-block:20px}.sec h2{font-size:20px;margin:0 0 10px;font-weight:600}
+.drinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.dk{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:76px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:transform .1s}
+.dk:active{transform:scale(.97)}.dk span{font-weight:600;line-height:1.2}.dk em{font-style:normal;color:var(--soft);font-size:13px}
+.dk.add{border-style:dashed}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scroll-snap-type:x proximity}
+.cat{flex:none;height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:500;scroll-snap-align:start}
+.cat[aria-pressed=true]{background:var(--top);color:#f6ebe0;border-color:var(--top)}
+.dk small{color:var(--soft);font-size:12px;display:block;font-weight:400}
+.dk em{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px}
+.lv{font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;color:#2a1810;white-space:nowrap}
+.lv0{background:#9fd8b9}.lv1{background:#e9c89f}.lv2{background:#f2a93b}.lv3{background:#e5534b;color:#fff}
+.when{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.when select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(120px);background:var(--top);color:#f6ebe0;padding:10px 12px 10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:5;max-width:calc(100% - 24px);width:max-content}
+.toast.on{transform:translateX(-50%)}.toast button{flex:none;background:var(--crema);color:#2a1810;border:0;border-radius:10px;height:36px;padding:0 12px;font-weight:600}
+</style>
+<section class="sec wrap">
+ <h2>Tap what you're drinking</h2>
+ <div class="cats" id="cats" role="toolbar" aria-label="Drink categories"></div>
+ <div class="drinks" id="drinks"></div>
+ <label class="when">Had it <select id="when"><option value="0">just now</option><option value="15">15 min ago</option><option value="30">30 min ago</option><option value="60">1 hour ago</option><option value="120">2 hours ago</option><option value="180">3 hours ago</option></select></label>
+</section>
+
+<style>
+.chart{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.chart svg{width:100%;height:190px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--soft);font-size:13px;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.totals{display:flex;justify-content:space-between;gap:10px;margin:12px 0 6px;font-size:15px}
+.track{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.track div{height:100%;background:var(--v);width:0;transition:width .3s}
+</style>
+<section class="sec wrap">
+ <h2>Your day</h2>
+ <div class="chart">
+  <svg id="curve" aria-label="Caffeine level through the day"></svg>
+  <div class="legend"><span><i style="background:var(--crema)"></i>Caffeine in body</span><span><i style="background:var(--ok)"></i>Focus level</span><span><i style="background:#8a7cff"></i>Sleep level</span></div>
+ </div>
+ <div class="totals"><span>Today: <strong id="tot">0 mg</strong> <b class="lv" id="totLv"></b></span><span id="lim" style="color:var(--soft)"></span></div>
+ <div class="track"><div id="trk"></div></div>
+</section>
+
+<style>
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log time{color:var(--soft);font-size:14px;width:68px;flex:none}.log .n{flex:1}.log .m{color:var(--soft);font-size:14px}
+.log button{border:0;background:transparent;color:var(--soft);width:44px;height:44px;border-radius:12px;font-size:20px}
+.empty{color:var(--soft)}.note{color:var(--soft);font-size:13px;margin:14px 0 30px}
+</style>
+<section class="sec wrap">
+ <h2>Today's log</h2>
+ <ul class="log" id="log"></ul>
+ <p class="note">Estimates from a standard caffeine half-life model, not medical advice. Your data stays in this browser.</p>
+</section>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}.dh h3{margin:0;font-size:19px}
+.db{padding:14px 16px;display:grid;gap:12px;max-height:70vh;overflow:auto}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center}
+.f small{display:block;color:var(--soft);font-size:13px}
+.f input,.dr input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dr .nm{grid-column:1/-1}.dr select,.f select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px;width:100%}
+.dr button,.x{border:1px solid var(--line);background:transparent;border-radius:12px;height:44px;min-width:44px}
+.btn{height:46px;border-radius:12px;border:0;background:var(--top);color:#f6ebe0;font-weight:600;padding:0 16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<dialog id="setDlg">
+ <div class="dh"><h3>Settings</h3><button class="x" id="closeSet" aria-label="Close">✕</button></div>
+ <div class="db">
+  <label class="f"><span>Bedtime</span><input type="time" id="iBed"></label>
+  <label class="f"><span>Daily limit (mg)<small>400 mg is the usual guide for healthy adults</small></span><input type="number" id="iLim" min="50" max="1000" step="10"></label>
+  <label class="f"><span>Half-life (hours)<small>Typical is about 5. Lower if caffeine wears off fast for you.</small></span><input type="number" id="iHl" min="2" max="12" step="0.5"></label>
+  <label class="f"><span>Sleep level (mg)<small>Below this, sleep shouldn't be affected</small></span><input type="number" id="iSl" min="10" max="150" step="5"></label>
+  <label class="f"><span>Focus level (mg)<small>Above this, you feel the boost</small></span><input type="number" id="iFo" min="10" max="200" step="5"></label>
+  <strong>Your drinks</strong>
+  <div id="drEdit" style="display:grid;gap:8px"></div>
+  <div class="row"><button class="btn ghost" id="addDr">Add drink</button><button class="btn" id="saveSet">Save</button></div>
+ </div>
+</dialog>
+
+<dialog id="cusDlg">
+ <div class="dh"><h3>Custom drink</h3><button class="x" id="closeCus" aria-label="Close">✕</button></div>
+ <form class="db" id="cusForm">
+  <label class="f"><span>Name</span><input id="cName" value="Other"></label>
+  <label class="f"><span>Caffeine (mg)</span><input type="number" id="cMg" value="100" min="1" max="1000"></label>
+  <label class="f"><span>Category</span><select id="cCat"></select></label>
+  <button class="btn">Log it</button>
+ </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const KEY='caffeineclue.v1';
+const CATS=['Coffee','Tea','Energy','Soda','Chocolate','Supplements'];
+const DRINKS=[
+ {n:'Espresso',s:'1 shot',mg:65,c:'Coffee'},{n:'Coffee',s:'8 oz drip',mg:95,c:'Coffee'},{n:'Latte',s:'2 shots',mg:130,c:'Coffee'},
+ {n:'Americano',s:'12 oz',mg:130,c:'Coffee'},{n:'Cold brew',s:'12 oz',mg:155,c:'Coffee'},{n:'Decaf',s:'8 oz',mg:3,c:'Coffee'},
+ {n:'Black tea',s:'8 oz',mg:47,c:'Tea'},{n:'Green tea',s:'8 oz',mg:28,c:'Tea'},{n:'Matcha',s:'1 tsp',mg:70,c:'Tea'},
+ {n:'Chai latte',s:'12 oz',mg:50,c:'Tea'},{n:'Oolong',s:'8 oz',mg:38,c:'Tea'},
+ {n:'Energy drink',s:'8.4 oz',mg:80,c:'Energy'},{n:'Large energy',s:'16 oz',mg:160,c:'Energy'},{n:'Fitness energy',s:'12 oz',mg:200,c:'Energy'},{n:'Energy shot',s:'2 oz',mg:200,c:'Energy'},
+ {n:'Cola',s:'12 oz',mg:34,c:'Soda'},{n:'Diet cola',s:'12 oz',mg:46,c:'Soda'},{n:'Citrus soda',s:'12 oz',mg:54,c:'Soda'},{n:'Pepper soda',s:'12 oz',mg:41,c:'Soda'},
+ {n:'Dark chocolate',s:'1 oz',mg:23,c:'Chocolate'},{n:'Milk chocolate',s:'1 oz',mg:6,c:'Chocolate'},{n:'Hot cocoa',s:'8 oz',mg:5,c:'Chocolate'},
+ {n:'Caffeine pill',s:'1 tablet',mg:200,c:'Supplements'},{n:'Pre-workout',s:'1 scoop',mg:200,c:'Supplements'},{n:'Caffeine gum',s:'1 piece',mg:100,c:'Supplements'}];
+const DEF={bed:'22:30',limit:400,hl:5,sleep:50,focus:80,cat:'Coffee',drinks:DRINKS,log:[],v:2};
+const guess=n=>/tea|matcha|chai|oolong/i.test(n)?'Tea':/energy|shot/i.test(n)?'Energy':/cola|soda|pepper|dew/i.test(n)?'Soda':/choc|cocoa/i.test(n)?'Chocolate':/pill|gum|pre-?workout|tablet/i.test(n)?'Supplements':'Coffee';
+const LV=['Low','Medium','High','Very high'];
+const lvOf=mg=>mg<40?0:mg<100?1:mg<200?2:3;
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.drinks){S=structuredClone(DEF);S.log=[{n:'Coffee',mg:95,t:Date.now()-150*60000,sample:true}]}
+if(!S.v){for(const d of S.drinks)d.c=d.c||guess(d.n);const have=new Set(S.drinks.map(d=>d.n.toLowerCase()));
+ for(const d of DRINKS)if(!have.has(d.n.toLowerCase()))S.drinks.push({...d});else{const o=S.drinks.find(x=>x.n.toLowerCase()===d.n.toLowerCase());o.s=o.s||d.s}
+ S.cat=S.cat||'Coffee';S.v=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(!CATS.includes(S.cat))S.cat='Coffee';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=3600000,KA=Math.LN2/0.25;
+const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return+d};
+
+function level(t,extra){
+ const ke=Math.LN2/S.hl;let c=0;
+ for(const d of extra?S.log.concat(extra):S.log){const h=(t-d.t)/H;if(h<0||h>48)continue;c+=d.mg*KA/(KA-ke)*(Math.exp(-ke*h)-Math.exp(-KA*h))}
+ return Math.max(0,c);
+}
+function bedtime(){
+ const [h,m]=S.bed.split(':').map(Number);const b=new Date();b.setHours(h,m,0,0);
+ if(h<12)b.setDate(b.getDate()+1);
+ if(Date.now()>+b+2*H)b.setDate(b.getDate()+1);
+ return+b;
+}
+function lastAbove(thr,from,extra){
+ let last=null;const step=5*60000;
+ for(let t=from;t<from+36*H;t+=step)if(level(t,extra)>=thr)last=t;
+ return last;
+}
+function focusEnd(now,extra){
+ let t=now;const step=5*60000;
+ while(t<now+90*60000&&level(t,extra)<S.focus)t+=step;
+ if(level(t,extra)<S.focus)return null;
+ while(t<now+24*H&&level(t,extra)>=S.focus)t+=step;return t;
+}
+const test=()=>S.drinks.find(d=>/coffee/i.test(d.n))||S.drinks[0]||{n:'Coffee',mg:95};
+
+function gauge(mg){
+ const max=Math.max(S.limit*0.75,mg*1.1),f=Math.min(1,mg/max);
+ const a0=Math.PI*0.75,sweep=Math.PI*1.5,r=78,cx=100,cy=104;
+ const pt=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+ const arc=(a,b)=>{const[p,q]=pt(a),[s,u]=pt(b);return`M${p} ${q}A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${s} ${u}`};
+ $('gSvg').innerHTML=`<path d="${arc(a0,a0+sweep)}" fill="none" stroke="#ffffff22" stroke-width="16" stroke-linecap="round"/>
+ ${f>0.005?`<path d="${arc(a0,a0+sweep*f)}" fill="none" stroke="var(--v)" stroke-width="16" stroke-linecap="round"/>`:''}
+ <text x="100" y="104" text-anchor="middle" fill="#f6ebe0" font-size="46" font-weight="700">${Math.round(mg)}</text>
+ <text x="100" y="130" text-anchor="middle" fill="#cbb5a2" font-size="14">${level(Date.now()+10*60000)>mg+1?'mg now · rising':'mg in you now'}</text>`;
+}
+
+function curve(){
+ const svg=$('curve'),W=svg.clientWidth||600,Hh=190,now=Date.now(),bed=bedtime();
+ const t0=Math.min(now-5*H,Math.max(dayStart()+6*H,now-12*H)),t1=Math.max(bed+H,now+4*H);
+ const pts=[];let mx=Math.max(S.focus*1.6,S.sleep*2);
+ for(let t=t0;t<=t1;t+=10*60000){const v=level(t);pts.push([t,v]);if(v>mx)mx=v}
+ mx*=1.12;const pl=34,pb=22,pt=8;
+ const X=t=>pl+(t-t0)/(t1-t0)*(W-pl-6),Y=v=>pt+(1-v/mx)*(Hh-pt-pb);
+ const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ let ticks='';const d=new Date(t0);d.setMinutes(0,0,0);
+ for(let t=+d+H;t<t1;t+=H){const hh=new Date(t).getHours();if(hh%3)continue;
+  ticks+=`<text x="${X(t)}" y="${Hh-6}" text-anchor="middle" font-size="11" fill="var(--soft)">${new Date(t).toLocaleTimeString([],{hour:'numeric'})}</text>`}
+ const hz=(v,c,lab)=>`<line x1="${pl}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="4 4"/><text x="${pl-4}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${c}">${v}</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+ svg.innerHTML=`${hz(S.focus,'var(--ok)')}${hz(S.sleep,'#8a7cff')}
+ <path d="${line}L${X(t1)} ${Y(0)}L${X(t0)} ${Y(0)}Z" fill="#e9c89f33"/>
+ <path d="${line}" fill="none" stroke="var(--crema)" stroke-width="3" stroke-linejoin="round"/>
+ <line x1="${X(now)}" x2="${X(now)}" y1="${pt}" y2="${Hh-pb}" stroke="var(--ink)" stroke-width="1.5"/>
+ <text x="${X(now)+4}" y="${pt+10}" font-size="11" fill="var(--ink)">now</text>
+ ${bed<=t1?`<line x1="${X(bed)}" x2="${X(bed)}" y1="${pt}" y2="${Hh-pb}" stroke="#8a7cff" stroke-width="1.5"/><text x="${X(bed)-4}" y="${pt+10}" text-anchor="end" font-size="11" fill="#8a7cff">bed</text>`:''}
+ ${ticks}`;
+}
+
+function render(){
+ const now=Date.now(),bed=bedtime(),mg=level(now),T=test();
+ const today=S.log.filter(d=>d.t>=dayStart()).reduce((a,d)=>a+d.mg,0);
+ const hyp={n:T.n,mg:T.mg,t:now};
+ const bedNow=level(bed),bedWith=level(bed,hyp);
+ let v,title,why;
+ if(today>=S.limit){v='bad';title='Skip it';why=`You've hit your ${S.limit} mg limit for today.`}
+ else if(bedNow>=S.sleep){v='bad';title='Skip it';why=`About ${Math.round(bedNow)} mg will still be in you at bedtime.`}
+ else if(bedWith>=S.sleep||today+T.mg>S.limit){v='warn';title='Maybe not';why=`A ${T.n.toLowerCase()} now would cost you some sleep.`}
+ else{v='ok';title='Coffee? Yes';why=`A ${T.n.toLowerCase()} now still clears before ${fmt(bed)}.`}
+ document.documentElement.style.setProperty('--v',`var(--${v})`);
+ $('vTitle').textContent=title;$('vWhy').textContent=why;
+ gauge(mg);
+ const la=lastAbove(S.sleep,now);
+ $('sSleep').textContent=la?fmt(la+5*60000):'Now';
+ const fe=focusEnd(now);
+ if(fe){$('sFocusL').textContent=level(now)>=S.focus?'Focus boost fades at':'Focus boost kicks in, lasts until';$('sFocus').textContent=fmt(fe)}
+ else{const fh=focusEnd(now,hyp);$('sFocusL').textContent='No boost now. A coffee gives focus until';$('sFocus').textContent=fh?fmt(fh):'–'}
+ let last=null;
+ for(let t=now;t<bed;t+=15*60000){if(level(bed,{mg:T.mg,t})<S.sleep&&today+T.mg<=S.limit)last=t}
+ $('sLast').textContent=last==null?'Passed for today':(last-now<15*60000?'Now':fmt(last));
+ $('tot').textContent=Math.round(today)+' mg';
+ {const r=today/S.limit,k=today<=0?-1:r<0.25?0:r<0.5?1:r<1?2:3,tl=$('totLv');tl.className=k<0?'lv':'lv lv'+k;tl.textContent=k<0?'':['Light','Moderate','High','Over limit'][k]}
+ $('lim').textContent=`${Math.max(0,Math.round(S.limit-today))} mg left of ${S.limit}`;
+ $('trk').style.width=Math.min(100,today/S.limit*100)+'%';
+ $('cats').innerHTML=CATS.map(c=>`<button class="cat" data-c="${c}" aria-pressed="${c===S.cat}">${c}</button>`).join('');
+ $('drinks').innerHTML=S.drinks.map((d,i)=>[d,i]).filter(([d])=>(d.c||'Coffee')===S.cat).map(([d,i])=>{const l=lvOf(d.mg);return`<button class="dk" data-i="${i}"><span>${esc(d.n)}${d.s?`<small>${esc(d.s)}</small>`:''}</span><em>${Math.round(d.mg)} mg <b class="lv lv${l}">${LV[l]}</b></em></button>`}).join('')+`<button class="dk add" id="cus"><span>Custom</span><em>any amount</em></button>`;
+ const items=S.log.filter(d=>d.t>=dayStart()).sort((a,b)=>b.t-a.t);
+ $('log').innerHTML=items.length?items.map(d=>`<li><time>${fmt(d.t)}</time><span class="n">${esc(d.n)}${d.sample?' <small class="m">(sample entry)</small>':''}</span><span class="m">${Math.round(d.mg)} mg</span><button data-t="${d.t}" aria-label="Delete ${esc(d.n)}">×</button></li>`).join(''):'<li class="empty">Nothing yet today.</li>';
+ curve();
+}
+
+let undoFn=null,tt;
+function toast(msg,fn){$('tMsg').textContent=msg;undoFn=fn;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
+function addDrink(n,mg,c){
+ S.log=S.log.filter(d=>!d.sample);
+ const e={n,mg:+mg,t:Date.now()-(+$('when').value)*60000,c};
+ S.log.push(e);S.log=S.log.filter(d=>d.t>Date.now()-7*24*H);save();render();$('when').value='0';
+ toast(`${n} logged · ${Math.round(mg)} mg`,()=>{S.log=S.log.filter(d=>d!==e);save();render()});
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cat=b.dataset.c;save();render();
+ const n=$('cats').querySelector(`[data-c="${S.cat}"]`);if(n)n.scrollIntoView({inline:'nearest',block:'nearest'})});
+$('drinks').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='cus'){$('cCat').innerHTML=CATS.map(c=>`<option${c===S.cat?' selected':''}>${c}</option>`).join('');$('cusDlg').showModal();return}
+ const d=S.drinks[+b.dataset.i];addDrink(d.n,d.mg,d.c);
+});
+$('log').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const t=+b.dataset.t,item=S.log.find(d=>d.t===t);if(!item)return;
+ S.log=S.log.filter(d=>d!==item);save();render();
+ toast(`${item.n} removed`,()=>{S.log.push(item);save();render()});
+});
+$('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
+$('cusForm').addEventListener('submit',e=>{e.preventDefault();const mg=+$('cMg').value;if(mg>0){addDrink($('cName').value.trim()||'Other',mg,$('cCat').value);$('cusDlg').close()}});
+$('closeCus').onclick=()=>$('cusDlg').close();
+
+let draft;
+function drawEdit(){
+ $('drEdit').innerHTML=draft.map((d,i)=>`<div class="dr"><input class="nm" data-i="${i}" data-k="n" value="${esc(d.n)}" aria-label="Drink name"><select data-i="${i}" data-k="c" aria-label="Category">${CATS.map(c=>`<option${c===(d.c||'Coffee')?' selected':''}>${c}</option>`).join('')}</select><input type="number" data-i="${i}" data-k="mg" value="${d.mg}" min="1" aria-label="mg"><button data-del="${i}" aria-label="Remove drink">×</button></div>`).join('');
+}
+$('openSet').onclick=()=>{
+ $('iBed').value=S.bed;$('iLim').value=S.limit;$('iHl').value=S.hl;$('iSl').value=S.sleep;$('iFo').value=S.focus;
+ draft=structuredClone(S.drinks);drawEdit();$('setDlg').showModal();
+};
+$('drEdit').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!=null&&e.target.dataset.k==='c')draft[i].c=e.target.value});
+$('drEdit').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;const k=e.target.dataset.k;draft[i][k]=k==='mg'?+e.target.value:e.target.value});
+$('drEdit').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){draft.splice(+b.dataset.del,1);drawEdit()}});
+$('addDr').onclick=()=>{draft.push({n:'New drink',mg:50,c:S.cat});drawEdit()};
+$('closeSet').onclick=()=>$('setDlg').close();
+$('saveSet').onclick=()=>{
+ const num=(id,lo,hi,f)=>{const v=+$(id).value;return v>=lo&&v<=hi?v:f};
+ S.bed=$('iBed').value||S.bed;S.limit=num('iLim',50,1000,S.limit);S.hl=num('iHl',2,12,S.hl);
+ S.sleep=num('iSl',10,150,S.sleep);S.focus=num('iFo',10,200,S.focus);
+ S.drinks=draft.filter(d=>d.n.trim()&&d.mg>0);save();$('setDlg').close();render();
+};
+
+render();
+setInterval(render,60000);
+const ro=new ResizeObserver(curve);ro.observe($('curve'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+}
+</script>
+</body>
+</html>
