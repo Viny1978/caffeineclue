@@ -14,7 +14,9 @@ All three run the same `www/index.html`. Change the app there, then run `npx cap
 
 ## 1. Web app: test on both phones today
 
-**Live link:** https://viny1978.github.io/caffeineclue/ (redeployed automatically whenever `www/` changes).
+**Share link for testers (Android + iPhone):** https://caffeineclue.duurvextech.com/try/
+
+**Live link:** https://caffeineclue.duurvextech.com/ (redeployed automatically whenever `www/` changes).
 
 The web app has to be served from a real **https** address. Pick one:
 
@@ -35,7 +37,7 @@ It opens full screen with its own icon and works offline after the first visit. 
 
 ### Fastest: download on your phone
 
-Open this link on your Android phone: https://github.com/Viny1978/caffeineclue/releases/latest/download/CaffeineClue.apk, then tap the file and Install. It always gives the newest build.
+Open this link on your Android phone: https://caffeineclue.duurvextech.com/CaffeineClue.apk, then tap the file and Install. It always gives the newest build.
 
 ### Option A: let GitHub build it (no Android Studio needed)
 
@@ -62,7 +64,7 @@ Open this link on your Android phone: https://github.com/Viny1978/caffeineclue/r
 1. In Android Studio: **Build → Generate Signed App Bundle / APK → Android App Bundle**. Create an upload keystore and keep it safe (never commit it). Losing it means you can't update the app.
 2. Upload the `.aab` file in the Play Console, starting with an **Internal testing** track.
 3. App ID: `com.duurvextech.caffeineclue`. Before publishing, raise `versionCode` and `versionName` in `android/app/build.gradle` for each release.
-4. **Privacy policy URL** for the Play listing: https://viny1978.github.io/caffeineclue/privacy.html (also in `www/privacy.html`; you can copy it to duurvextech.com).
+4. **Privacy policy URL** for the Play listing: https://caffeineclue.duurvextech.com/privacy.html (also in `www/privacy.html`; you can copy it to duurvextech.com).
 
 ---
 

@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths: ['www/**', '.github/workflows/pages.yml']
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Build Android APK']
+    types: [completed]
 
 permissions:
   contents: read
@@ -25,6 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Add the newest Android APK to the site
+        run: curl -fsSL -o www/CaffeineClue.apk https://github.com/${{ github.repository }}/releases/latest/download/CaffeineClue.apk || echo "No APK release yet"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: www

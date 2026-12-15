@@ -1,5 +1,5 @@
 // CaffeineClue offline support: caches the app so it opens without internet.
-const CACHE = 'caffeineclue-v4';
+const CACHE = 'caffeineclue-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './privacy.html', './try/', './share.png'];
 
@@ -16,6 +16,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
+  if (url.pathname.endsWith('.apk')) return; // always download the newest APK from the network
   // App page: network first so updates arrive, cache when offline.
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
