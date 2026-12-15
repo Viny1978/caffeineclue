@@ -1,7 +1,7 @@
 {
   "name": "CaffeineClue",
   "short_name": "CaffeineClue",
-  "description": "One glance: coffee or not? Live caffeine level, focus boost, last call and sleep-ready time.",
+  "description": "Caffeine meter and health companion by DuurveX-Tech: live caffeine dial, sleep and symptom check-ins, hydration, tolerance tracking and an on-device AI coach.",
   "id": "/",
   "start_url": "./",
   "scope": "./",

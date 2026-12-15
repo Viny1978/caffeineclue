@@ -12,17 +12,18 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>CaffeineClue</title>
-<meta name="claude:search" content="CaffeineClue is a one-glance caffeine meter app. You pick a category such as coffee, tea, energy drinks, soda, chocolate or supplements and tap a drink to log it, each labelled low to very high caffeine, and choose a cup, mug, can or bottle size so the milligrams adjust automatically and the app shows how much caffeine is in your body now, a coffee yes or no verdict, when your focus boost fades, your last call for coffee and when you will be ready to sleep. It has a dark espresso-brown screen with a latte-style dial whose needle sweeps smoothly from empty to max, a day curve and large drink buttons, like a minimal caffeine tracker or coffee timer.">
+<meta name="claude:search" content="CaffeineClue by DuurveX-Tech is a caffeine meter and health companion app. A latte-style dial with a smoothly moving needle shows the caffeine in your body, and tabs add insights charts, sleep and symptom check-ins, hydration, tolerance and withdrawal tracking with a step-down plan, and an on-device AI coach that learns your personal caffeine half-life and answers questions like can I have a latte at 4pm. Dark espresso and latte colours, large drink buttons and a bottom tab bar, like a caffeine tracker, coffee timer or wellness app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#1a0f0a);--top:#2a1810;--crema:#e9c89f;--ink:light-dark(#22140d,#f3e7dc);--soft:light-dark(#7a6458,#b9a596);--card:light-dark(#fff,#26170f);--line:light-dark(#eadfd5,#3a281e);--ok:#3fbf7f;--warn:#f2a93b;--bad:#e5534b;--v:var(--ok)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#1a0f0a);--top:#2a1810;--crema:#e9c89f;--ink:light-dark(#22140d,#f3e7dc);--soft:light-dark(#7a6458,#b9a596);--card:light-dark(#fff,#26170f);--line:light-dark(#eadfd5,#3a281e);--ok:#3fbf7f;--warn:#f2a93b;--bad:#e5534b;--v:var(--ok);--sky:#8a7cff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--crema);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -30,14 +31,16 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--crema);outline-offs
 
 <style>
 .hero{background:var(--top);color:#f6ebe0;padding:calc(14px + env(safe-area-inset-top)) 0 22px}
-body{padding-bottom:env(safe-area-inset-bottom)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{font-weight:700;font-size:20px;letter-spacing:-.01em}.brand b{color:var(--crema)}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.01em;line-height:1.1}.brand b{color:var(--crema)}
+.by{font-size:12px;color:#cbb5a2;font-weight:500;margin-top:2px;letter-spacing:.01em}
 .icon{background:transparent;border:1px solid #ffffff2e;border-radius:12px;min-width:44px;height:44px;color:#f6ebe0}
 .verdict{margin:18px 0 6px;display:flex;align-items:center;gap:12px}
 .dot{width:18px;height:18px;border-radius:50%;background:var(--v);box-shadow:0 0 0 6px color-mix(in srgb,var(--v) 25%,transparent);flex:none}
-.verdict h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.05;font-weight:700}
+.verdict h1,.ph h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.05;font-weight:700}
 .why{margin:0 0 14px 30px;color:#d9c6b5;font-size:16px}
+.ph{margin-top:18px}.ph p{margin:6px 0 0;color:#d9c6b5}
 .gauge{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:18px;align-items:center}
 .gauge svg{width:100%;height:auto;display:block}
 .stats{display:grid;gap:10px}
@@ -46,17 +49,22 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 </style>
 <header class="hero">
  <div class="wrap">
-  <div class="bar"><div class="brand">Caffeine<b>Clue</b></div><button class="icon" id="openSet" aria-label="Settings">⚙</button></div>
-  <div class="verdict"><span class="dot" id="dot"></span><h1 id="vTitle">Checking…</h1></div>
-  <p class="why" id="vWhy"></p>
-  <div class="gauge">
-   <svg viewBox="0 0 260 260" id="gSvg" role="img" aria-label="Caffeine in body now"></svg>
-   <div class="stats">
-    <div class="st"><small>Sleep-ready by</small><strong id="sSleep">–</strong></div>
-    <div class="st"><small id="sFocusL">Focus boost</small><strong id="sFocus">–</strong></div>
-    <div class="st"><small>Last call for a coffee</small><strong id="sLast">–</strong></div>
+  <div class="bar"><div><div class="brand">Caffeine<b>Clue</b></div><div class="by">by DuurveX-Tech</div></div><button class="icon" id="openSet" aria-label="Settings">⚙</button></div>
+  <div data-hero="today">
+   <div class="verdict"><span class="dot" id="dot"></span><h1 id="vTitle">Checking…</h1></div>
+   <p class="why" id="vWhy"></p>
+   <div class="gauge">
+    <svg viewBox="0 0 260 260" id="gSvg" role="img" aria-label="Caffeine in body now"></svg>
+    <div class="stats">
+     <div class="st"><small>Sleep-ready by</small><strong id="sSleep">–</strong></div>
+     <div class="st"><small id="sFocusL">Focus boost</small><strong id="sFocus">–</strong></div>
+     <div class="st"><small>Last call for a coffee</small><strong id="sLast">–</strong></div>
+    </div>
    </div>
   </div>
+  <div class="ph" data-hero="insights" hidden><h1 id="iHead">Your caffeine story</h1><p id="iSub">Trends and predictions from your own logs.</p></div>
+  <div class="ph" data-hero="health" hidden><h1 id="hHead">How your body is doing</h1><p id="hSub">Sleep, symptoms, water and tolerance, side by side with caffeine.</p></div>
+  <div class="ph" data-hero="coach" hidden><h1>Your caffeine coach</h1><p id="cSub">Learns how your body handles caffeine. Runs on your phone: free, private, offline.</p></div>
  </div>
 </header>
 
@@ -75,9 +83,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .lv0{background:#9fd8b9}.lv1{background:#e9c89f}.lv2{background:#f2a93b}.lv3{background:#e5534b;color:#fff}
 .when{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--soft);font-size:14px;flex-wrap:wrap}
 .when[hidden]{display:none}.when select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(120px);background:var(--top);color:#f6ebe0;padding:10px 12px 10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:5;max-width:calc(100% - 24px);width:max-content}
-.toast.on{transform:translateX(-50%)}.toast button{flex:none;background:var(--crema);color:#2a1810;border:0;border-radius:10px;height:36px;padding:0 12px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(200px);background:var(--top);color:#f6ebe0;padding:10px 12px 10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .25s,visibility .25s;visibility:hidden;z-index:6;max-width:calc(100% - 24px);width:max-content;box-shadow:0 8px 24px #0005}
+.toast.on{transform:translateX(-50%);visibility:visible}.toast button{flex:none;background:var(--crema);color:#2a1810;border:0;border-radius:10px;height:36px;padding:0 12px;font-weight:600}
 </style>
+<main data-tab="today">
 <section class="sec wrap">
  <h2>Tap what you're drinking</h2>
  <div class="cats" id="cats" role="toolbar" aria-label="Drink categories"></div>
@@ -109,13 +118,160 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .log li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .log time{color:var(--soft);font-size:14px;width:68px;flex:none}.log .n{flex:1}.log .m{color:var(--soft);font-size:14px}
 .log button{border:0;background:transparent;color:var(--soft);width:44px;height:44px;border-radius:12px;font-size:20px}
-.empty{color:var(--soft)}.note{color:var(--soft);font-size:13px;margin:14px 0 30px}
+.empty{color:var(--soft)}.note{color:var(--soft);font-size:13px;margin:14px 0 10px}
 </style>
 <section class="sec wrap">
  <h2>Today's log</h2>
  <ul class="log" id="log"></ul>
- <p class="note">Estimates from a standard caffeine half-life model, not medical advice. Your data stays in this browser.</p>
+ <p class="note">Estimates from a standard caffeine half-life model, not medical advice. Your data stays on this device.</p>
 </section>
+</main>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:600}.card p{margin:0}.mut{color:var(--soft);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi small{display:block;color:var(--soft);font-size:13px}.kpi strong{display:block;font-size:26px;font-weight:700;line-height:1.15}.kpi em{font-style:normal;font-size:13px;color:var(--soft)}
+.up{color:var(--bad)!important}.dn{color:var(--ok)!important}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--crema);min-height:2px;transition:height .6s cubic-bezier(.25,1,.5,1)}
+.bars i.today{background:#e57232}.bars i.over{background:var(--bad)}
+.bars b{font-size:10px;color:var(--soft);font-weight:500}.bars u{text-decoration:none;font-size:10px;height:12px;line-height:12px}
+.hours{display:flex;align-items:flex-end;gap:2px;height:70px}.hours i{flex:1;background:#8a6a55;border-radius:3px 3px 0 0;min-height:2px}
+.hlab{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:4px}
+.pred{display:grid;gap:10px}
+.pr{display:flex;gap:12px;align-items:flex-start}.pr .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#2a1810}
+.pr strong{display:block;font-weight:600}
+.trig{width:100%;border-collapse:collapse;font-size:15px}.trig td,.trig th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.trig th{font-size:13px;color:var(--soft);font-weight:500}
+.stack2{display:grid;gap:12px}
+</style>
+<main data-tab="insights" hidden>
+ <section class="sec wrap stack2">
+  <div class="grid2" id="kpis"></div>
+  <div class="card">
+   <h3>Last 14 days</h3><p class="mut">Daily caffeine. Dots show how you slept that night (green good, amber fair, red poor).</p>
+   <div class="bars" id="days"></div>
+  </div>
+  <div class="card"><h3>Predictions</h3><p class="mut" style="margin-bottom:10px">From your logs and your learned caffeine half-life.</p><div class="pred" id="preds"></div></div>
+  <div class="card"><h3>When you drink</h3><p class="mut" id="hourNote">Caffeine by hour of day, last 14 days.</p><div class="hours" id="hours" style="margin-top:10px"></div><div class="hlab"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div></div>
+  <div class="card"><h3>What triggers your symptoms</h3><p class="mut" style="margin-bottom:8px">Caffeine in your body when symptoms were logged, and the drink you had most often in the 3 hours before.</p><div id="trigs"></div></div>
+ </section>
+</main>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+.chip[aria-pressed=true]{background:var(--top);color:#f6ebe0;border-color:var(--top)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.scale button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:600;padding:4px}
+.scale button[aria-pressed=true]{background:var(--top);color:#f6ebe0}
+.water{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.water svg{width:120px;height:120px}
+.wbtn{display:flex;gap:8px;margin-top:8px}.wbtn button{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:24px;font-weight:600}
+.meter{height:12px;border-radius:7px;background:var(--line);overflow:hidden;margin:10px 0 6px}.meter i{display:block;height:100%;border-radius:7px;transition:width .6s}
+.alert{border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--bad) 14%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 40%,transparent)}
+.okbox{border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--ok) 12%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+.symlog{list-style:none;margin:8px 0 0;padding:0}.symlog li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.symlog time{color:var(--soft);width:96px;flex:none;font-size:13px;padding-top:2px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tog input[type=checkbox]{width:24px;height:24px;accent-color:#e57232;flex:none}
+.tog input[type=number]{width:110px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.plan select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px}
+</style>
+<main data-tab="health" hidden>
+ <section class="sec wrap stack2">
+  <div class="card" id="ciCard">
+   <h3>Morning check-in</h3><p class="mut" id="ciNote">How did you sleep last night? The coach learns from this.</p>
+   <div class="scale" id="sleepQ"></div>
+   <label class="when">Hours slept <select id="sleepH"></select></label>
+  </div>
+  <div class="card">
+   <h3>How do you feel right now?</h3><p class="mut">Tap your energy, then anything you notice. Each tap records your caffeine level at that moment.</p>
+   <div class="scale" id="energy" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+   <div class="chips" id="syms"></div>
+   <div id="symAlert" class="alert" style="margin-top:12px" hidden><strong>Racing heart?</strong> Sit down, breathe slowly and stop caffeine for today. If you have chest pain, fainting or trouble breathing, call 911 now.</div>
+   <ul class="symlog" id="symlog"></ul>
+  </div>
+  <div class="card">
+   <h3>Hydration</h3>
+   <div class="water"><svg viewBox="0 0 120 120" id="wRing" aria-label="Water progress"></svg>
+    <div><strong id="wTxt" style="font-size:22px">0 of 8 glasses</strong><p class="mut" id="wNote"></p><div class="wbtn"><button id="wMinus" aria-label="Remove a glass">−</button><button id="wPlus" aria-label="Add a glass of water">+</button></div></div></div>
+  </div>
+  <div class="card">
+   <h3>Tolerance and withdrawal</h3>
+   <p class="mut" id="tolNote"></p>
+   <div class="meter"><i id="tolBar"></i></div>
+   <div id="wdBox" style="margin-top:10px"></div>
+  </div>
+  <div class="card plan">
+   <h3>Step-down plan</h3>
+   <div id="planBody"></div>
+  </div>
+  <div class="card">
+   <h3>Personal factors</h3><p class="mut">These change how long caffeine stays in your body. Estimates only. Ask your doctor or pharmacist about your situation.</p>
+   <div id="pf"></div>
+   <p style="margin-top:10px"><strong id="hlTxt"></strong></p>
+  </div>
+ </section>
+</main>
+
+<style>
+.ai{display:flex;gap:14px;align-items:center}
+.ai svg{flex:none;width:76px;height:76px}
+.tips{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.tips li{padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.tips li b{display:block;font-size:13px;color:#e57232;font-weight:600}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:4px 2px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:15px;white-space:pre-line}
+.msg.me{align-self:flex-end;background:var(--top);color:#f6ebe0;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ask{display:flex;gap:8px;margin-top:10px}.ask input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.ask button{height:48px;border-radius:14px;border:0;background:#e57232;color:#fff;font-weight:600;padding:0 16px}
+.sugg{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px}.sugg button{flex:none;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:14px}
+</style>
+<main data-tab="coach" hidden>
+ <section class="sec wrap stack2">
+  <div class="card"><div class="ai"><svg viewBox="0 0 80 80" id="aiRing" aria-hidden="true"></svg><div><h3 id="aiHead">Learning your body</h3><p class="mut" id="aiNote"></p></div></div>
+   <label class="tog" style="border:0;padding-bottom:0"><span>Use my learned half-life in every prediction</span><input type="checkbox" id="useAi"></label></div>
+  <div class="card"><h3>Today's tips for you</h3><ul class="tips" id="tips"></ul></div>
+  <div class="card">
+   <h3>Ask the coach</h3><p class="mut">Try "Can I have a latte at 4pm?" or "When is my last coffee?"</p>
+   <div class="sugg" id="sugg"></div>
+   <div class="chat" id="chat" aria-live="polite"></div>
+   <form class="ask" id="askF"><input id="askI" placeholder="Ask about caffeine, sleep, crashes…" autocomplete="off" aria-label="Ask the coach"><button>Ask</button></form>
+  </div>
+ </section>
+</main>
+
+<style>
+.foot{background:var(--top);color:#d9c6b5;margin-top:10px;padding:26px 0 30px;font-size:14px}
+.foot img{height:64px;width:auto;display:block;margin-bottom:12px}
+.foot a{color:#f6ebe0}.foot .links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0}
+.foot button{background:none;border:0;padding:0;color:#f6ebe0;text-decoration:underline;font-size:14px;min-height:24px}
+</style>
+<footer class="foot">
+ <div class="wrap">
+  <img src="data:image/png;base64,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" alt="DuurveX-Tech">
+  <p style="margin:0">CaffeineClue is made by DuurveX-Tech.</p>
+  <div class="links"><a href="https://www.duurvextech.com" target="_blank" rel="noopener">www.duurvextech.com</a><a href="mailto:contact@duurvextech.com">contact@duurvextech.com</a><button id="openPriv">Privacy</button></div>
+  <p style="margin:0">© 2026 DuurveX-Tech. All rights reserved. CaffeineClue gives estimates for general wellness and is not medical advice.</p>
+ </div>
+</footer>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.nav button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--soft)}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:#e57232}
+</style>
+<nav class="nav" aria-label="Sections"><div>
+ <button data-go="today" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Today</button>
+ <button data-go="insights"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>Insights</button>
+ <button data-go="health"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Health</button>
+ <button data-go="coach"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg>Coach</button>
+</div></nav>
 
 <style>
 dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink)}
@@ -131,6 +287,7 @@ dialog::backdrop{background:#0008}
 .btn{height:46px;border-radius:12px;border:0;background:var(--top);color:#f6ebe0;font-weight:600;padding:0 16px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+.priv h4{margin:8px 0 2px;font-size:16px}.priv p{margin:0;font-size:15px}
 </style>
 <dialog id="setDlg">
  <div class="dh"><h3>Settings</h3><button class="x" id="closeSet" aria-label="Close">✕</button></div>
@@ -154,6 +311,20 @@ dialog::backdrop{background:#0008}
   <label class="f"><span>Category</span><select id="cCat"></select></label>
   <button class="btn">Log it</button>
  </form>
+</dialog>
+
+<dialog id="privDlg">
+ <div class="dh"><h3>Privacy policy</h3><button class="x" id="closePriv" aria-label="Close">✕</button></div>
+ <div class="db priv">
+  <p class="mut">CaffeineClue by DuurveX-Tech · Effective December 14, 2026</p>
+  <h4>What we collect</h4><p>Nothing. CaffeineClue has no account, no sign-in, no ads and no analytics. DuurveX-Tech does not receive your data.</p>
+  <h4>What stays on your device</h4><p>Your drinks, check-ins, symptoms, water and settings are saved only on this phone or browser. The coach and its learning run on your device. Nothing is sent to a server.</p>
+  <h4>Internet use</h4><p>The app may download its own files and a font when online. It works offline after the first visit.</p>
+  <h4>Deleting your data</h4><p>Delete the app, or clear this site's data in your browser, and everything is removed.</p>
+  <h4>Health information</h4><p>CaffeineClue gives general wellness estimates. It does not diagnose or treat any condition and is not medical advice. If you have chest pain, fainting or trouble breathing, call 911.</p>
+  <h4>Children</h4><p>CaffeineClue is meant for adults.</p>
+  <h4>Contact</h4><p>contact@duurvextech.com · www.duurvextech.com</p>
+ </div>
 </dialog>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="undo">Undo</button></div>
@@ -190,23 +361,57 @@ if(!S.v){for(const d of S.drinks)d.c=d.c||guess(d.n);const have=new Set(S.drinks
 if(S.v<3){for(const d of S.drinks){const m=DRINKS.find(x=>x.n.toLowerCase()===d.n.toLowerCase());if(m&&m.oz&&!d.oz&&d.mg===m.mg)d.oz=m.oz}
  S.size=S.size||{};S.v=3;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S.size=S.size||{};
+if(S.v<4){S.checks=S.checks||[];S.feel=S.feel||[];S.sym=S.sym||[];S.water=S.water||{};
+ S.pf=S.pf||{lb:0,preg:false,smoke:false,pill:false,meds:false,sens:false};S.useAi=S.useAi!==false;S.plan=S.plan||null;S.v=4;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+for(const k of ['checks','feel','sym'])S[k]=S[k]||[];S.water=S.water||{};S.pf=S.pf||{};
 if(!CATS.includes(S.cat))S.cat='Coffee';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const H=3600000,KA=Math.LN2/0.25;
+const H=3600000,D=24*H,KA=Math.LN2/0.25;
 const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return+d};
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-function level(t,extra){
- const ke=Math.LN2/S.hl;let c=0;
+// Personal factors and the on-device learner
+const pfMult=()=>{const p=S.pf;let m=1;if(p.smoke)m*=0.6;if(p.pill)m*=1.7;if(p.preg)m*=2;if(p.meds)m*=2;if(p.sens)m*=1.3;return m};
+const baseHl=()=>clamp(S.hl*pfMult(),1.5,20);
+let AI={hl:null,n:0,conf:'none'};
+const effHl=()=>S.useAi&&AI.hl&&AI.conf!=='low'?AI.hl:baseHl();
+const effLimit=()=>S.pf.preg?Math.min(S.limit,200):S.limit;
+function levelAt(t,hl,extra){
+ const ke=Math.LN2/hl;let c=0;
  for(const d of extra?S.log.concat(extra):S.log){const h=(t-d.t)/H;if(h<0||h>48)continue;c+=d.mg*KA/(KA-ke)*(Math.exp(-ke*h)-Math.exp(-KA*h))}
  return Math.max(0,c);
 }
+function level(t,extra){return levelAt(t,effHl(),extra)}
+function learn(){
+ const cs=S.checks.filter(c=>c.bed&&c.q);AI={hl:null,n:cs.length,conf:'none'};
+ if(cs.length<5)return;
+ const qs=cs.map(c=>c.q),spread=Math.max(...qs)-Math.min(...qs);
+ const h0=baseHl();let best=null;
+ for(let hl=2.5;hl<=12.01;hl+=0.25){
+  let err=0;for(const c of cs){const L=levelAt(c.bed,hl),p=1/(1+Math.exp(-(L-S.sleep)/15)),y=(5-c.q)/4;err+=(p-y)**2}
+  err=err/cs.length+0.04*Math.log(hl/h0)**2;
+  if(!best||err<best.err)best={hl,err};
+ }
+ const conf=spread<1?'low':cs.length>=12?'high':cs.length>=8?'medium':'low';
+ AI={hl:Math.round(best.hl*4)/4,n:cs.length,conf,err:best.err};
+}
+const sleepRisk=L=>1/(1+Math.exp(-(L-S.sleep)/15));
+const sleepWord=p=>p<0.35?['Good','var(--ok)']:p<0.6?['Fair','var(--warn)']:['Poor','var(--bad)'];
+
 function bedtime(){
  const [h,m]=S.bed.split(':').map(Number);const b=new Date();b.setHours(h,m,0,0);
  if(h<12)b.setDate(b.getDate()+1);
  if(Date.now()>+b+2*H)b.setDate(b.getDate()+1);
+ return+b;
+}
+function lastNightBed(now){
+ const [h,m]=S.bed.split(':').map(Number);const b=new Date(now);b.setHours(h,m,0,0);
+ if(h>=12)b.setDate(b.getDate()-1);
+ if(+b>now)b.setDate(b.getDate()-1);
  return+b;
 }
 function lastAbove(thr,from,extra){
@@ -224,7 +429,7 @@ const test=()=>S.drinks.find(d=>/coffee/i.test(d.n))||S.drinks[0]||{n:'Coffee',m
 
 let gBuilt=false,gShown=0,gRaf=0;
 function gauge(mg){
- const max=Math.round(S.limit*0.75),f=Math.min(1,Math.max(0,mg/max));
+ const max=Math.round(effLimit()*0.75),f=Math.min(1,Math.max(0,mg/max));
  const cx=130,cy=130,R=104,W=20,rad=d=>d*Math.PI/180;
  const pt=(d,r)=>[(cx+r*Math.cos(rad(d))).toFixed(2),(cy+r*Math.sin(rad(d))).toFixed(2)];
  if(!gBuilt){
@@ -278,14 +483,14 @@ function curve(){
 }
 
 function render(){
- const now=Date.now(),bed=bedtime(),mg=level(now),T=test();
+ const now=Date.now(),bed=bedtime(),mg=level(now),T=test(),LIM=effLimit();
  const today=S.log.filter(d=>d.t>=dayStart()).reduce((a,d)=>a+d.mg,0);
  const hyp={n:T.n,mg:T.mg,t:now};
  const bedNow=level(bed),bedWith=level(bed,hyp);
  let v,title,why;
- if(today>=S.limit){v='bad';title='Skip it';why=`You've hit your ${S.limit} mg limit for today.`}
+ if(today>=LIM){v='bad';title='Skip it';why=`You've hit your ${LIM} mg limit for today.`}
  else if(bedNow>=S.sleep){v='bad';title='Skip it';why=`About ${Math.round(bedNow)} mg will still be in you at bedtime.`}
- else if(bedWith>=S.sleep||today+T.mg>S.limit){v='warn';title='Maybe not';why=`A ${T.n.toLowerCase()} now would cost you some sleep.`}
+ else if(bedWith>=S.sleep||today+T.mg>LIM){v='warn';title='Maybe not';why=`A ${T.n.toLowerCase()} now would cost you some sleep.`}
  else{v='ok';title='Coffee? Yes';why=`A ${T.n.toLowerCase()} now still clears before ${fmt(bed)}.`}
  document.documentElement.style.setProperty('--v',`var(--${v})`);
  $('vTitle').textContent=title;$('vWhy').textContent=why;
@@ -296,26 +501,262 @@ function render(){
  if(fe){$('sFocusL').textContent=level(now)>=S.focus?'Focus boost fades at':'Focus boost kicks in, lasts until';$('sFocus').textContent=fmt(fe)}
  else{const fh=focusEnd(now,hyp);$('sFocusL').textContent='No boost now. A coffee gives focus until';$('sFocus').textContent=fh?fmt(fh):'–'}
  let last=null;
- for(let t=now;t<bed;t+=15*60000){if(level(bed,{mg:T.mg,t})<S.sleep&&today+T.mg<=S.limit)last=t}
+ for(let t=now;t<bed;t+=15*60000){if(level(bed,{mg:T.mg,t})<S.sleep&&today+T.mg<=LIM)last=t}
  $('sLast').textContent=last==null?'Passed for today':(last-now<15*60000?'Now':fmt(last));
  $('tot').textContent=Math.round(today)+' mg';
- {const r=today/S.limit,k=today<=0?-1:r<0.25?0:r<0.5?1:r<1?2:3,tl=$('totLv');tl.className=k<0?'lv':'lv lv'+k;tl.textContent=k<0?'':['Light','Moderate','High','Over limit'][k]}
- $('lim').textContent=`${Math.max(0,Math.round(S.limit-today))} mg left of ${S.limit}`;
- $('trk').style.width=Math.min(100,today/S.limit*100)+'%';
+ {const r=today/LIM,k=today<=0?-1:r<0.25?0:r<0.5?1:r<1?2:3,tl=$('totLv');tl.className=k<0?'lv':'lv lv'+k;tl.textContent=k<0?'':['Light','Moderate','High','Over limit'][k]}
+ $('lim').textContent=`${Math.max(0,Math.round(LIM-today))} mg left of ${LIM}`;
+ $('trk').style.width=Math.min(100,today/LIM*100)+'%';
  {const o=SIZES[S.cat],z=szOf();$('sizeWrap').hidden=!o;if(o)$('size').innerHTML=o.map(([t,v])=>`<option value="${v}"${z&&z[1]===v?' selected':''}>${t}</option>`).join('')}
  $('cats').innerHTML=CATS.map(c=>`<button class="cat" data-c="${c}" aria-pressed="${c===S.cat}">${c}</button>`).join('');
  $('drinks').innerHTML=S.drinks.map((d,i)=>[d,i]).filter(([d])=>(d.c||'Coffee')===S.cat).map(([d,i])=>{const z=szOf(),sc=d.oz&&z&&z[1],m=mgOf(d),l=lvOf(m),sub=sc?z[0].split(' · ')[1]:d.s;return`<button class="dk" data-i="${i}"><span>${esc(d.n)}${sub?`<small>${esc(sub)}</small>`:''}</span><em>${Math.round(m)} mg <b class="lv lv${l}">${LV[l]}</b></em></button>`}).join('')+`<button class="dk add" id="cus"><span>Custom</span><em>any amount</em></button>`;
  const items=S.log.filter(d=>d.t>=dayStart()).sort((a,b)=>b.t-a.t);
  $('log').innerHTML=items.length?items.map(d=>`<li><time>${fmt(d.t)}</time><span class="n">${esc(d.n)}${d.sample?' <small class="m">(sample entry)</small>':''}</span><span class="m">${Math.round(d.mg)} mg</span><button data-t="${d.t}" aria-label="Delete ${esc(d.n)}">×</button></li>`).join(''):'<li class="empty">Nothing yet today.</li>';
  curve();
+ renderTab();
+}
+
+// ---------- Shared numbers for Insights, Health and Coach ----------
+function days(n){
+ const out=[],s0=dayStart();
+ for(let i=n-1;i>=0;i--){const s=s0-i*D,e=s+D,mg=S.log.filter(d=>d.t>=s&&d.t<e&&!d.sample).reduce((a,d)=>a+d.mg,0);
+  const ck=S.checks.find(c=>c.d===dkey(e+6*H));out.push({s,mg,q:ck?ck.q:null,today:i===0})}
+ return out;
+}
+function stats(){
+ const d14=days(14),prev7=d14.slice(6,13),today=d14[13].mg;
+ const logged=prev7.filter(d=>d.mg>0);
+ const avg7=logged.length?prev7.reduce((a,d)=>a+d.mg,0)/7:0;
+ const avg14=d14.slice(0,13).reduce((a,d)=>a+d.mg,0)/13;
+ const daysOver=d14.slice(0,13).filter(d=>d.mg>=100).length;
+ const tol=Math.round(clamp(Math.min(avg14,400)/400*70+daysOver/13*30,0,100));
+ const hr=new Date().getHours();
+ const wd=avg7>=150&&today<avg7*0.5&&hr>=12?'high':avg7>=150&&today<avg7*0.5?'watch':'low';
+ return{d14,avg7,avg14,today,tol,wd,daysOver};
+}
+
+// ---------- Tabs ----------
+let tab='today';
+const TABS=['today','insights','health','coach'];
+function go(t){if(!TABS.includes(t))t='today';tab=t;
+ document.querySelectorAll('main[data-tab]').forEach(m=>m.hidden=m.dataset.tab!==t);
+ document.querySelectorAll('[data-hero]').forEach(m=>m.hidden=m.dataset.hero!==t);
+ document.querySelectorAll('[data-go]').forEach(b=>{if(b.dataset.go===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(location.hash.slice(1)!==t){try{history.replaceState(null,'','#'+t)}catch(e){}}
+ renderTab();window.scrollTo(0,0);
+}
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==tab)go(h)});
+function renderTab(){if(tab==='insights')renderInsights();else if(tab==='health')renderHealth();else if(tab==='coach')renderCoach()}
+
+// ---------- Insights ----------
+function renderInsights(){
+ const st=stats(),hl=effHl(),bed=bedtime(),L=level(bed),sw=sleepWord(sleepRisk(L));
+ const diff=st.avg7?Math.round((st.today-st.avg7)/st.avg7*100):0;
+ const tolW=st.tol<35?'Low':st.tol<65?'Moderate':'High';
+ $('iHead').textContent=st.avg7?`About ${Math.round(st.avg7)} mg a day`:'Your caffeine story';
+ $('iSub').textContent=st.avg7?'Your 7-day average. Trends and predictions below.':'Log drinks for a few days to unlock trends and predictions.';
+ $('kpis').innerHTML=[
+  ['7-day average',`${Math.round(st.avg7)} mg`,'per day'],
+  ['Today vs average',st.avg7?`${diff>0?'+':''}${diff}%`:'–',st.avg7?(diff>0?'more than usual':'less than usual'):'needs a week of logs',st.avg7?(diff>15?'up':diff<-15?'dn':''):''],
+  ['Tolerance',`${st.tol}`,`${tolW} · out of 100`],
+  ['Your half-life',`${hl.toFixed(1)} h`,AI.hl&&S.useAi&&AI.conf!=='low'?'learned by the coach':'estimate · see Coach']
+ ].map(([a,b,c,cl])=>`<div class="kpi"><small>${a}</small><strong class="${cl||''}">${b}</strong><em>${c}</em></div>`).join('');
+ const mx=Math.max(effLimit(),...st.d14.map(d=>d.mg));
+ $('days').innerHTML=st.d14.map(d=>{const h=Math.max(1,d.mg/mx*100),qc=d.q==null?'':d.q>=4?'var(--ok)':d.q>=3?'var(--warn)':'var(--bad)';
+  return`<div title="${Math.round(d.mg)} mg"><u style="color:${qc}">${d.q==null?'':'●'}</u><i class="${d.today?'today':d.mg>effLimit()?'over':''}" style="height:${h}%"></i><b>${new Date(d.s).toLocaleDateString([],{weekday:'narrow'})}</b></div>`}).join('');
+ const preds=[];
+ preds.push(['var(--sky)','Zz',`Tonight's sleep: ${sw[0]}`,`About ${Math.round(L)} mg will be in you at ${fmt(bed)}. ${sw[0]==='Good'?'You are on track.':'Skipping more caffeine today helps.'}`]);
+ const fe=focusEnd(Date.now());
+ preds.push(['var(--crema)','↘',fe?`Energy dip around ${fmt(fe)}`:'No caffeine boost right now',fe?'That is when your level falls below your focus line. Plan a walk or water then, not another coffee.':'Your level is under your focus line. A small drink now gives a short boost.']);
+ if(st.wd!=='low')preds.push(['var(--bad)','!',st.wd==='high'?'Withdrawal headache possible tomorrow':'Lower than usual today',`You usually have about ${Math.round(st.avg7)} mg. Big drops can bring headaches 12 to 24 hours later. A small tea can soften it.`]);
+ else preds.push(['var(--ok)','✓','Withdrawal risk: low','Your intake is steady compared with your usual week.']);
+ const pace=st.d14.slice(7).reduce((a,d)=>a+d.mg,0);
+ preds.push(['#e57232','Σ',`Last 7 days: ${Math.round(pace)} mg`,`That is about ${Math.round(pace/7)} mg a day${pace/7>effLimit()?', above your daily limit.':', within your daily limit.'}`]);
+ $('preds').innerHTML=preds.map(([c,i,a,b])=>`<div class="pr"><span class="ic" style="background:${c}">${i}</span><div><strong>${esc(a)}</strong><span class="mut">${esc(b)}</span></div></div>`).join('');
+ const hrs=Array(24).fill(0),cut=dayStart()-13*D;
+ for(const d of S.log)if(d.t>=cut&&!d.sample)hrs[new Date(d.t).getHours()]+=d.mg;
+ const hm=Math.max(1,...hrs),tot=hrs.reduce((a,b)=>a+b,0),pm=hrs.slice(12).reduce((a,b)=>a+b,0);
+ $('hours').innerHTML=hrs.map((v,i)=>`<i style="height:${Math.max(2,v/hm*100)}%" title="${i}:00 · ${Math.round(v)} mg"></i>`).join('');
+ const peak=hrs.indexOf(Math.max(...hrs));
+ $('hourNote').textContent=tot?`Most caffeine around ${new Date(2000,0,1,peak).toLocaleTimeString([],{hour:'numeric'})}. ${Math.round(pm/tot*100)}% comes after noon.`:'Caffeine by hour of day, last 14 days.';
+ const kinds={};
+ for(const s of S.sym){const k=kinds[s.k]=kinds[s.k]||{n:0,L:0,dr:{}};k.n++;k.L+=s.L||0;
+  for(const d of S.log)if(d.t<=s.t&&d.t>=s.t-3*H){const nm=d.n.replace(/ \(.*\)$/,'');k.dr[nm]=(k.dr[nm]||0)+1}}
+ const rows=Object.entries(kinds).sort((a,b)=>b[1].n-a[1].n);
+ $('trigs').innerHTML=rows.length?`<table class="trig"><tr><th>Symptom</th><th>Times</th><th>Avg level</th><th>Usual drink</th></tr>${rows.map(([k,v])=>{const top=Object.entries(v.dr).sort((a,b)=>b[1]-a[1])[0];return`<tr><td>${esc(SYML[k]||k)}</td><td>${v.n}</td><td>${Math.round(v.L/v.n)} mg</td><td>${top?esc(top[0]):'none'}</td></tr>`}).join('')}</table>`:'<p class="mut">No symptoms logged yet. Use the Health tab when you notice jitters, a headache or trouble sleeping.</p>';
+}
+
+// ---------- Health ----------
+const SYML={jitters:'Jitters',heart:'Racing heart',headache:'Headache',anxious:'Anxious',stomach:'Upset stomach',sleepless:"Can't sleep",tired:'Crash / tired'};
+const QW=['Awful','Poor','Okay','Good','Great'];
+function renderHealth(){
+ const now=Date.now(),tk=dkey(now),ck=S.checks.find(c=>c.d===tk);
+ $('sleepQ').innerHTML=QW.map((w,i)=>`<button data-q="${i+1}" aria-pressed="${ck&&ck.q===i+1}">${w}</button>`).join('');
+ const hs=[];for(let h=3;h<=11;h+=0.5)hs.push(h);
+ $('sleepH').innerHTML='<option value="">–</option>'+hs.map(h=>`<option value="${h}"${ck&&ck.h===h?' selected':''}>${h} h</option>`).join('');
+ const L=ck?levelAt(ck.bed,effHl()):levelAt(lastNightBed(now),effHl());
+ $('ciNote').textContent=ck?`Saved. About ${Math.round(L)} mg was in you at bedtime last night.`:'How did you sleep last night? The coach learns from this.';
+ const ef=S.feel.filter(f=>f.t>now-30*60000).pop();
+ $('energy').innerHTML=['Low energy','Okay','Energized'].map((w,i)=>`<button data-e="${i+1}" aria-pressed="${!!ef&&ef.e===i+1}">${w}</button>`).join('');
+ $('syms').innerHTML=Object.entries(SYML).map(([k,w])=>`<button class="chip" data-s="${k}">${w}</button>`).join('');
+ const recent=S.sym.filter(s=>s.t>now-7*D).sort((a,b)=>b.t-a.t).slice(0,6);
+ $('symlog').innerHTML=recent.map(s=>`<li><time>${new Date(s.t).toLocaleDateString([],{weekday:'short'})} ${fmt(s.t)}</time><span>${esc(SYML[s.k]||s.k)} <span class="mut">· ${Math.round(s.L||0)} mg in you</span></span></li>`).join('');
+ $('symAlert').hidden=!S.sym.some(s=>s.k==='heart'&&s.t>now-2*H);
+ // water
+ const goal=S.pf.lb?clamp(Math.round(S.pf.lb*0.5/8),6,16):8,w=S.water[tk]||0,f=Math.min(1,w/goal);
+ const cafDr=S.log.filter(d=>d.t>=dayStart()&&!d.sample).length;
+ $('wTxt').textContent=`${w} of ${goal} glasses`;
+ $('wNote').textContent=`${cafDr} caffeinated drink${cafDr===1?'':'s'} today. Moderate coffee and tea still count toward fluids. Add a glass of water with each strong drink.`;
+ const r=50,C=2*Math.PI*r;
+ $('wRing').innerHTML=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="#4aa8e0" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .6s"/><text x="60" y="66" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${Math.round(f*100)}%</text>`;
+ // tolerance
+ const st=stats(),tw=st.tol<35?'Low':st.tol<65?'Moderate':'High';
+ $('tolBar').style.width=st.tol+'%';$('tolBar').style.background=st.tol<35?'var(--ok)':st.tol<65?'var(--warn)':'var(--bad)';
+ $('tolNote').textContent=`Tolerance ${st.tol}/100 · ${tw}. Based on about ${Math.round(st.avg14)} mg a day over two weeks, with ${st.daysOver} days over 100 mg. Higher tolerance means each cup does less and skipping it hurts more.`;
+ $('wdBox').innerHTML=st.wd==='low'?`<div class="okbox">Withdrawal risk is low. Your intake today is close to your usual.</div>`:`<div class="alert"><strong>${st.wd==='high'?'Headache risk tomorrow':'Lower than usual so far'}</strong><br>You usually have about ${Math.round(st.avg7)} mg, and today you're at ${Math.round(st.today)} mg. Sudden drops can cause headaches, tiredness and low mood 12 to 24 hours later. Cutting slowly, by about a quarter each week, avoids most of it.</div>`;
+ renderPlan(st);
+ // personal factors
+ const p=S.pf;
+ $('pf').innerHTML=`<label class="tog"><span>Body weight (lb)<br><span class="mut">Used for your water goal and per-dose guide</span></span><input type="number" id="pfLb" min="70" max="500" value="${p.lb||''}" placeholder="optional"></label>`+
+ [['smoke','I smoke','Caffeine clears about 40% faster'],['pill','I take birth-control pills','Caffeine can last up to twice as long'],['preg','I am pregnant','Caffeine lasts much longer; limit set to 200 mg. Check with your doctor.'],['meds','I take a medicine that slows caffeine','Some antibiotics, antidepressants and others. Ask your pharmacist.'],['sens','I am sensitive to caffeine','Adds a margin for slower clearance']]
+ .map(([k,a,b])=>`<label class="tog"><span>${a}<br><span class="mut">${b}</span></span><input type="checkbox" data-pf="${k}"${p[k]?' checked':''}></label>`).join('');
+ const dose=p.lb?Math.round(p.lb/2.2046*3):null;
+ $('hlTxt').textContent=`Estimated half-life: ${baseHl().toFixed(1)} h${pfMult()!==1?` (base ${S.hl} h, adjusted for your factors)`:''}${AI.hl&&S.useAi&&AI.conf!=='low'?` · Coach learned ${AI.hl.toFixed(1)} h from your sleep`:''}${dose?` · Single-dose guide for your weight: up to about ${dose} mg`:''}.`;
+}
+function renderPlan(st){
+ const P=S.plan,el=$('planBody');
+ if(!P){const from=Math.round(st.avg7||st.today||200);
+  el.innerHTML=`<p class="mut">Want to cut back without headaches? Pick a goal and the app spreads it over a few weeks.</p>
+  <div class="row" style="margin-top:10px;align-items:center"><label class="when" style="margin:0">Goal <select id="plTo">${[0,50,100,150,200,250].filter(v=>v<from).map(v=>`<option value="${v}"${v===Math.max(0,Math.round(from/2/50)*50)?' selected':''}>${v} mg a day</option>`).join('')||'<option value="0">0 mg a day</option>'}</select></label>
+  <label class="when" style="margin:0">Over <select id="plW"><option value="2">2 weeks</option><option value="4" selected>4 weeks</option><option value="6">6 weeks</option></select></label>
+  <button class="btn" id="plGo">Start plan</button></div>`;return}
+ const wk=Math.floor((dayStart()-P.start)/(7*D)),done=wk>=P.weeks;
+ const target=done?P.to:Math.round(P.from-(P.from-P.to)*(wk+1)/P.weeks);
+ const pct=Math.min(100,st.today/Math.max(1,target)*100);
+ el.innerHTML=`<p><strong>${done?'Plan complete':'Week '+(wk+1)+' of '+P.weeks}: ${target} mg a day</strong></p><p class="mut">From ${P.from} mg to ${P.to} mg. Today you're at ${Math.round(st.today)} mg.</p>
+ <div class="meter"><i style="width:${pct}%;background:${st.today>target?'var(--bad)':'var(--ok)'}"></i></div>
+ <p class="mut">${st.today>target?'Over today\'s target. Swap the next coffee for green tea or decaf.':'On track. Nice.'}</p><button class="btn ghost" id="plStop" style="margin-top:10px">End plan</button>`;
+}
+$('sleepQ').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const now=Date.now(),tk=dkey(now);
+ let ck=S.checks.find(c=>c.d===tk);if(!ck){ck={d:tk,t:now,bed:lastNightBed(now)};S.checks.push(ck)}ck.q=+b.dataset.q;
+ S.checks=S.checks.filter(c=>c.t>now-120*D);save();learn();renderHealth();toast('Sleep saved · the coach is learning',null)});
+$('sleepH').addEventListener('change',e=>{const now=Date.now(),tk=dkey(now);let ck=S.checks.find(c=>c.d===tk);if(!ck){ck={d:tk,t:now,bed:lastNightBed(now)};S.checks.push(ck)}ck.h=e.target.value?+e.target.value:null;save()});
+$('energy').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const now=Date.now();S.feel.push({t:now,e:+b.dataset.e,L:Math.round(level(now))});S.feel=S.feel.filter(f=>f.t>now-120*D);save();renderHealth();toast(`Energy saved · ${Math.round(level(now))} mg in you`,null)});
+$('syms').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const now=Date.now(),it={t:now,k:b.dataset.s,L:Math.round(level(now))};S.sym.push(it);S.sym=S.sym.filter(s=>s.t>now-120*D);save();renderHealth();
+ toast(`${SYML[it.k]} logged · ${it.L} mg in you`,()=>{S.sym=S.sym.filter(s=>s!==it);save();renderHealth()})});
+$('wPlus').onclick=()=>{const k=dkey(Date.now());S.water[k]=(S.water[k]||0)+1;save();renderHealth()};
+$('wMinus').onclick=()=>{const k=dkey(Date.now());S.water[k]=Math.max(0,(S.water[k]||0)-1);save();renderHealth()};
+$('pf').addEventListener('change',e=>{const k=e.target.dataset.pf;if(k)S.pf[k]=e.target.checked;if(e.target.id==='pfLb'){const v=+e.target.value;S.pf.lb=v>=70&&v<=500?v:0}save();learn();render()});
+$('planBody').addEventListener('click',e=>{
+ if(e.target.id==='plGo'){const st=stats();S.plan={start:dayStart(),from:Math.round(st.avg7||st.today||200),to:+$('plTo').value,weeks:+$('plW').value};save();renderHealth();toast('Step-down plan started',null)}
+ if(e.target.id==='plStop'){const old=S.plan;S.plan=null;save();renderHealth();toast('Plan ended',()=>{S.plan=old;save();renderHealth()})}
+});
+
+// ---------- Coach ----------
+function tips(){
+ const out=[],st=stats(),now=Date.now(),bed=bedtime();
+ const poor=S.checks.filter(c=>c.q&&c.q<=2&&c.bed),good=S.checks.filter(c=>c.q&&c.q>=4&&c.bed);
+ if(poor.length>=2){const pl=poor.reduce((a,c)=>a+levelAt(c.bed,effHl()),0)/poor.length,gl=good.length?good.reduce((a,c)=>a+levelAt(c.bed,effHl()),0)/good.length:null;
+  out.push(['Sleep',`On your poor-sleep nights about ${Math.round(pl)} mg was still in you at bedtime${gl!=null?`, versus ${Math.round(gl)} mg on good nights`:''}. Keep bedtime caffeine under ${Math.round(Math.max(20,Math.min(S.sleep,(gl??pl/2))))} mg.`])}
+ const T=test();let last=null;for(let t=now;t<bed;t+=15*60000)if(level(bed,{mg:T.mg,t})<S.sleep)last=t;
+ out.push(['Timing',last?`Your last ${T.n.toLowerCase()} today should be before ${fmt(last)} to protect sleep.`:`Caffeine is done for today if you want good sleep. Try decaf or herbal tea.`]);
+ const jit=S.sym.filter(s=>s.k==='jitters'||s.k==='heart'||s.k==='anxious');
+ if(jit.length>=2){const avg=jit.reduce((a,s)=>a+(s.L||0),0)/jit.length;out.push(['Body',`Jitters and racing heart showed up at about ${Math.round(avg)} mg in your body. Split big drinks into two smaller ones to stay under it.`])}
+ const lowE=S.feel.filter(f=>f.e===1);if(lowE.length>=2){const hs=lowE.map(f=>new Date(f.t).getHours()),avg=Math.round(hs.reduce((a,b)=>a+b,0)/hs.length);
+  out.push(['Energy',`You usually feel low around ${new Date(2000,0,1,avg).toLocaleTimeString([],{hour:'numeric'})}. A small drink 30 minutes before beats a big one after the crash.`])}
+ if(st.tol>=65)out.push(['Tolerance','Your tolerance is high, so each cup does less. A slow step-down for two weeks resets it. Try the plan in Health.']);
+ if(st.wd!=='low')out.push(['Withdrawal',`You're well under your usual ${Math.round(st.avg7)} mg. If a headache comes, water, food and a small tea help more than a big coffee.`]);
+ const w=S.water[dkey(now)]||0;if(w<3&&new Date().getHours()>=12)out.push(['Water',`Only ${w} glass${w===1?'':'es'} of water so far. Drink one now; dehydration feels a lot like a caffeine crash.`]);
+ if(S.pf.preg)out.push(['Pregnancy','Your limit is set to 200 mg a day, the usual guide in pregnancy. Check your plan with your doctor.']);
+ if(out.length<3)out.push(['Learning',`Do the morning sleep check-in in Health for ${Math.max(1,5-S.checks.filter(c=>c.q).length)} more day(s) and the coach will start learning your personal half-life.`]);
+ return out.slice(0,5);
+}
+function renderCoach(){
+ const n=S.checks.filter(c=>c.q).length,f=Math.min(1,n/12),r=32,C=2*Math.PI*r;
+ $('aiRing').innerHTML=`<circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="40" cy="40" r="${r}" fill="none" stroke="#e57232" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 40 40)" style="transition:stroke-dashoffset .6s"/><text x="40" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${n}</text>`;
+ if(AI.hl){$('aiHead').textContent=`Your half-life: ${AI.hl.toFixed(1)} hours`;
+  $('aiNote').textContent=`Learned from ${AI.n} nights of sleep check-ins · confidence ${AI.conf}. Typical is about 5 hours${AI.hl>baseHl()+0.5?', so caffeine stays in you longer than average.':AI.hl<baseHl()-0.5?', so you clear caffeine faster than average.':'.'}${AI.conf==='low'?' More varied nights will raise confidence.':''}`}
+ else{$('aiHead').textContent='Learning your body';$('aiNote').textContent=`${n} of 5 morning check-ins done. After 5, the coach estimates how long caffeine stays in you, and gets sharper with every night.`}
+ $('useAi').checked=!!S.useAi;
+ $('tips').innerHTML=tips().map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('');
+ if(!$('chat').childElementCount)bot(`Hi! I'm your caffeine coach. I know what you've had today and how your body handles it. Ask me anything about caffeine, sleep or energy.`);
+}
+$('useAi').addEventListener('change',e=>{S.useAi=e.target.checked;save();render()});
+const SUGG=['Can I have a latte at 4pm?','When is my last coffee?','How will I sleep tonight?','Why do I crash?','Am I drinking too much?','How do I cut back?'];
+$('sugg').innerHTML=SUGG.map(s=>`<button type="button">${esc(s)}</button>`).join('');
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+function say(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;$('chat').append(d);$('chat').scrollTop=$('chat').scrollHeight}
+const bot=t=>say('bot',t);
+$('askF').addEventListener('submit',e=>{e.preventDefault();const q=$('askI').value.trim();if(q){ask(q);$('askI').value=''}});
+const ALIAS={coke:'Cola',pepsi:'Cola',soda:'Cola','red bull':'Energy drink',redbull:'Energy drink',monster:'Large energy',celsius:'Fitness energy','5-hour':'Energy shot',coffee:'Coffee',cappuccino:'Latte',flat:'Latte',mocha:'Latte',tea:'Black tea',chocolate:'Dark chocolate',cocoa:'Hot cocoa',pill:'Caffeine pill',gum:'Caffeine gum'};
+function findDrink(q){
+ let best=null;for(const d of S.drinks){const n=d.n.toLowerCase();if(q.includes(n)&&(!best||n.length>best.n.length))best=d}
+ if(best)return best;
+ for(const [k,v] of Object.entries(ALIAS))if(q.includes(k)){const d=S.drinks.find(x=>x.n===v)||DRINKS.find(x=>x.n===v);if(d)return d}
+ return null;
+}
+function parseTime(q){
+ const now=new Date();let m=q.match(/\bin (\d+(?:\.\d+)?) ?(hours?|hrs?|h|minutes?|mins?)\b/);
+ if(m)return Date.now()+(+m[1])*(/^m/.test(m[2])?60000:H);
+ m=q.match(/\b(?:at|by|around|after)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\b/);
+ if(m&&(m[3]||/\bat\b|\baround\b|\bby\b/.test(q))){let h=+m[1];const mi=+(m[2]||0);if(h>23)return null;const ap=(m[3]||'').replace(/\./g,'');
+  if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(!ap&&h>=1&&h<=7)h+=12;
+  const t=new Date(now);t.setHours(h,mi,0,0);if(+t<Date.now()-30*60000)t.setDate(t.getDate()+1);return+t}
+ if(/\btonight\b|\bevening\b/.test(q)){const t=new Date(now);t.setHours(19,0,0,0);return+t}
+ if(/\bafternoon\b/.test(q)){const t=new Date(now);t.setHours(15,0,0,0);return+t}
+ return null;
+}
+function sizeMul(q,d){if(!d.oz)return[1,''];const m=[[/extra large|xl|venti|20 ?oz/,20],[/large|big|grande|16 ?oz/,16],[/mug|12 ?oz|tall|\bcan\b/,12],[/bottle/,20],[/small|cup|8 ?oz/,8]];
+ for(const [r,oz] of m)if(r.test(q))return[oz/d.oz,`${oz} oz `];return[1,''];}
+function ask(q){
+ say('me',q);const s=q.toLowerCase(),now=Date.now(),bed=bedtime(),LIM=effLimit();
+ const today=S.log.filter(d=>d.t>=dayStart()).reduce((a,d)=>a+d.mg,0);
+ if(/chest pain|faint|passed out|pass out|can.?t breathe|trouble breathing|heart attack|seizure|overdose/.test(s)){bot('This could be serious. Call 911 now, or have someone take you to the emergency room. Stop all caffeine. If you took caffeine pills or powder, tell them how much.');return}
+ if(/last (call|coffee|cup|drink|caffeine)|latest|cut.?off|stop drinking|when should i stop/.test(s)){const T=test();let last=null;for(let t=now;t<bed;t+=15*60000)if(level(bed,{mg:T.mg,t})<S.sleep)last=t;
+  bot(last?`Your last ${T.n.toLowerCase()} today should be before ${fmt(last)}. After that, it would still be above ${S.sleep} mg in you at ${fmt(bed)}.`:`It's already past your cutoff for tonight. Anything with caffeine now will still be in you at bedtime. Decaf or herbal tea is the move.`);return}
+ const d=findDrink(s),tq=parseTime(s);
+ if(d&&(tq||/\b(can|could|should|may|ok|okay|have|drink|grab|get|if|another|one more)\b/.test(s))||!d&&/can i|should i|is it ok|okay to/.test(s)&&/(have|drink|get)/.test(s)){
+  const dr=d||test(),[mul,szT]=sizeMul(s,dr),mg=Math.round(dr.mg*mul),t=tq||now;
+  let bed=bedtime();while(bed<t)bed+=D;
+  const isToday=t<dayStart()+D,base=isToday?today:0;
+  const hyp={mg,t},Lb=level(bed,hyp),Lb0=level(bed),peak=Math.max(...Array.from({length:20},(_,i)=>level(t+i*15*60000,hyp)));
+  const whenTxt=Math.abs(t-now)<10*60000?'now':`${isToday?'':'tomorrow '}at ${fmt(t)}`,over=base+mg>LIM;
+  let ans;
+  if(over)ans=`I'd skip it. A ${szT}${dr.n.toLowerCase()} (${mg} mg) ${whenTxt} would put you over your ${LIM} mg limit for today.`;
+  else if(Lb>=S.sleep&&Lb0<S.sleep)ans=`Not the best idea. A ${szT}${dr.n.toLowerCase()} (${mg} mg) ${whenTxt} leaves about ${Math.round(Lb)} mg in you at bedtime (${fmt(bed)}), above your ${S.sleep} mg sleep line. Expect lighter sleep.`;
+  else if(Lb>=S.sleep)ans=`You're already above your ${S.sleep} mg sleep line for ${isToday?'tonight':'that night'}, so this adds to it: about ${Math.round(Lb)} mg at bedtime instead of ${Math.round(Lb0)} mg.`;
+  else ans=`Yes. A ${szT}${dr.n.toLowerCase()} (${mg} mg) ${whenTxt} peaks near ${Math.round(peak)} mg and is down to about ${Math.round(Lb)} mg by ${fmt(bed)}, under your ${S.sleep} mg sleep line.`;
+  if(Lb>=S.sleep){const alt=S.drinks.filter(x=>x.mg<mg).sort((a,b)=>b.mg-a.mg).find(x=>level(bed,{mg:x.mg,t})<S.sleep);
+   if(alt)ans+=` A ${alt.n.toLowerCase()} (${alt.mg} mg) would be fine instead.`;else ans+=' Decaf or herbal tea is the safe pick.'}
+  const fe=focusEnd(t,hyp);if(fe&&!over)ans+=` You'd feel the boost until about ${fmt(fe)}.`;
+  bot(ans);return}
+ if(/sleep|tonight|bed/.test(s)){const L=level(bed),w=sleepWord(sleepRisk(L));const la=lastAbove(S.sleep,now);
+  bot(`Tonight's forecast: ${w[0]} sleep. About ${Math.round(L)} mg will be in you at ${fmt(bed)}${la?`, and you drop below ${S.sleep} mg around ${fmt(la+5*60000)}`:''}.${w[0]!=='Good'?' No more caffeine today, and some water, will help.':''}`);return}
+ if(/crash|tired|dip|slump|sleepy|exhaust/.test(s)){const fe=focusEnd(now),L=level(now);
+  bot(`A crash comes when caffeine falls back below your focus line (${S.focus} mg) and the tiredness it was hiding returns. ${fe?`Yours is due around ${fmt(fe)}.`:`You're at ${Math.round(L)} mg now, already below it.`} Smaller drinks spread out, water, a short walk and real sleep beat one big cup.`);return}
+ if(/how much|total|so far|today/.test(s)){bot(`You've had ${Math.round(today)} mg today, out of your ${LIM} mg limit. About ${Math.round(level(now))} mg is in your body right now.`);return}
+ if(/too much|safe|limit|dangerous|overdo/.test(s)){const st=stats();
+  bot(`Most healthy adults are fine up to 400 mg a day${S.pf.preg?' (200 mg in pregnancy)':''}. You average about ${Math.round(st.avg7)} mg and have had ${Math.round(today)} mg today. ${st.avg7>LIM?'That average is above your limit, so a step-down plan in Health is worth a look.':'You are within your limit.'}${S.pf.lb?` For your weight, keep single doses under about ${Math.round(S.pf.lb/2.2046*3)} mg.`:''}`);return}
+ if(/cut|reduce|quit|less|wean|detox|step.?down/.test(s)){const st=stats();
+  bot(`Go slowly: drop about a quarter each week instead of stopping at once. That avoids most headaches. You average ${Math.round(st.avg7)} mg, so week one would be about ${Math.round(st.avg7*0.75)} mg a day. Swap your afternoon cup for green tea or decaf first. You can start an automatic plan in Health.`);return}
+ if(/headache|withdraw|migraine/.test(s)){const st=stats();
+  bot(`Caffeine withdrawal headaches usually start 12 to 24 hours after a big drop and can last a few days. ${st.wd!=='low'?`You're lower than your usual ${Math.round(st.avg7)} mg today, so it may be that.`:'Your intake is steady, so it may be something else.'} Water, food, rest and a small tea help. See a doctor for a sudden severe headache.`);return}
+ if(/half.?life|metabol|how long|stay in|wear off|clear/.test(s)){
+  bot(`Half-life is how long your body takes to clear half the caffeine. Yours is ${effHl().toFixed(1)} hours${AI.hl&&S.useAi&&AI.conf!=='low'?', learned from your sleep check-ins':''}. So a 100 mg coffee leaves about 50 mg after ${effHl().toFixed(1)} hours and 25 mg after ${(effHl()*2).toFixed(1)}. Smoking speeds it up; pregnancy, birth-control pills and some medicines slow it down.`);return}
+ if(/pregnan|breastfeed|nursing/.test(s)){bot('In pregnancy, the usual guide is no more than 200 mg of caffeine a day, and it stays in your body much longer. Turn on "I am pregnant" in Health and the app adjusts. Check with your doctor or midwife about your own situation.');return}
+ if(/water|hydrat|dehydrat/.test(s)){const k=dkey(now),w=S.water[k]||0;bot(`You've logged ${w} glass${w===1?'':'es'} of water today. Moderate coffee and tea still hydrate you; very large doses have a mild diuretic effect. A glass of water with each strong drink is a good habit.`);return}
+ if(/jitter|anxious|anxiety|shak|heart|palpit/.test(s)){bot(`Jitters, a racing heart and anxiety usually mean too much caffeine at once. You have about ${Math.round(level(now))} mg in you now. Stop caffeine for today, drink water, eat something and breathe slowly. If you have chest pain or feel faint, call 911. Log it in Health so I can find your personal limit.`);return}
+ if(/^(hi|hello|hey|yo)\b/.test(s)){bot('Hi! Ask me if you can have a drink at a certain time, when your last coffee is, or how you will sleep tonight.');return}
+ bot('I can help with: "Can I have a cold brew at 3pm?", "When is my last coffee?", "How will I sleep tonight?", "Why do I crash?", "How do I cut back?" or "Am I drinking too much?"');
 }
 
 let undoFn=null,tt;
-function toast(msg,fn){$('tMsg').textContent=msg;undoFn=fn;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
+function toast(msg,fn){$('tMsg').textContent=msg;undoFn=fn;$('undo').hidden=!fn;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
 function addDrink(n,mg,c){
  S.log=S.log.filter(d=>!d.sample);
  const e={n,mg:+mg,t:Date.now()-(+$('when').value)*60000,c};
- S.log.push(e);S.log=S.log.filter(d=>d.t>Date.now()-7*24*H);save();render();$('when').value='0';
+ S.log.push(e);S.log=S.log.filter(d=>d.t>Date.now()-120*D);save();render();$('when').value='0';
  toast(`${n} logged · ${Math.round(mg)} mg`,()=>{S.log=S.log.filter(d=>d!==e);save();render()});
 }
 $('size').addEventListener('change',e=>{S.size[S.cat]=+e.target.value;save();render()});
@@ -335,6 +776,8 @@ $('log').addEventListener('click',e=>{
 $('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
 $('cusForm').addEventListener('submit',e=>{e.preventDefault();const mg=+$('cMg').value;if(mg>0){addDrink($('cName').value.trim()||'Other',mg,$('cCat').value);$('cusDlg').close()}});
 $('closeCus').onclick=()=>$('cusDlg').close();
+$('openPriv').onclick=()=>$('privDlg').showModal();
+$('closePriv').onclick=()=>$('privDlg').close();
 
 let draft;
 function drawEdit(){
@@ -353,9 +796,11 @@ $('saveSet').onclick=()=>{
  const num=(id,lo,hi,f)=>{const v=+$(id).value;return v>=lo&&v<=hi?v:f};
  S.bed=$('iBed').value||S.bed;S.limit=num('iLim',50,1000,S.limit);S.hl=num('iHl',2,12,S.hl);
  S.sleep=num('iSl',10,150,S.sleep);S.focus=num('iFo',10,200,S.focus);
- S.drinks=draft.filter(d=>d.n.trim()&&d.mg>0);save();$('setDlg').close();render();
+ S.drinks=draft.filter(d=>d.n.trim()&&d.mg>0);save();$('setDlg').close();learn();render();
 };
 
+learn();
+go(location.hash.slice(1)||'today');
 render();
 setInterval(render,60000);
 const ro=new ResizeObserver(curve);ro.observe($('curve'));

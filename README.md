@@ -62,7 +62,7 @@ Open this link on your Android phone: https://github.com/Viny1978/caffeineclue/r
 1. In Android Studio: **Build → Generate Signed App Bundle / APK → Android App Bundle**. Create an upload keystore and keep it safe (never commit it). Losing it means you can't update the app.
 2. Upload the `.aab` file in the Play Console, starting with an **Internal testing** track.
 3. App ID: `com.duurvextech.caffeineclue`. Before publishing, raise `versionCode` and `versionName` in `android/app/build.gradle` for each release.
-4. Play needs a privacy policy URL. The app stores everything on the device and sends nothing anywhere, so a short page on duurvextech.com is enough.
+4. **Privacy policy URL** for the Play listing: https://viny1978.github.io/caffeineclue/privacy.html (also in `www/privacy.html`; you can copy it to duurvextech.com).
 
 ---
 
