@@ -437,13 +437,23 @@ function gauge(mg){
   const cols=['#f7e2bd','#f1c780','#eda24a','#e57232','#cf3a26'],names=['Empty','Low','Medium','High','Max'];
   let bands='',ticks='',labs='';
   for(let i=0;i<5;i++){bands+=band(150+48*i,150+48*(i+1),cols[i]);
-   const[lx,ly]=pt(174+48*i,70);labs+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#4a2814">${names[i]}</text>`}
+   const[lx,ly]=pt(174+48*i,64);labs+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#4a2814">${names[i]}</text>`}
   for(let i=0;i<=20;i++){const d=150+12*i,big=i%4===0,[x1,y1]=pt(d,R+W/2),[x2,y2]=pt(d,R-W/2-(big?6:0));
    ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4a2814" stroke-width="${big?3:1.4}" stroke-linecap="round"/>`}
+  const ink='#4a2814';
+  const cupI=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${ink}" stroke-width="${2/k}" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 -2h12v5a6 6 0 0 1-12 0z" fill="${ink}"/><path d="M6 0a3 3 0 0 1 0 6"/><path d="M-3 -6c-1.5-1.5 1.5-2.5 0-4M0 -6c-1.5-1.5 1.5-2.5 0-4M3 -6c-1.5-1.5 1.5-2.5 0-4"/></g>`;
+  const iconAt=(i,dy)=>{const[x,y]=pt(174+48*i,64);return[+x,+y-(dy||16)]};
+  let icons='';
+  {const[x,y]=iconAt(0,17);icons+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}" font-style="italic">z<tspan font-size="10" dy="-3">z</tspan><tspan font-size="8" dy="-3">z</tspan></text>`}
+  for(const i of [1,2,3]){const[x,y]=iconAt(i,18);icons+=cupI(x,y,1)}
+  {const[x,y]=iconAt(4,19);icons+=`<path transform="translate(${x} ${y})" d="M1-8L-5 1h4l-2 7 7-10h-4l2-6z" fill="#cf3a26" stroke="${ink}" stroke-width="1"/>`}
+  const bigCup=`<g fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+   <path d="M${cx-30} ${cy-16}h60v14a30 22 0 0 1-60 0z"/><path d="M${cx+30} ${cy-10}a9 9 0 0 1 0 18"/>
+   <path d="M${cx-12} ${cy-26}c-6-6 6-10 0-17M${cx} ${cy-26}c-6-6 6-10 0-17M${cx+12} ${cy-26}c-6-6 6-10 0-17" stroke-width="2.6" opacity=".8"/></g>`;
   $('gSvg').innerHTML=`<defs><radialGradient id="foam" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fbf1e2"/><stop offset=".72" stop-color="#f3dcbb"/><stop offset="1" stop-color="#c98a4e"/></radialGradient>
   <filter id="nsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#2a1810" flood-opacity=".45"/></filter></defs>
   <circle cx="${cx}" cy="${cy}" r="${R+W/2+8}" fill="#f6ede4"/><circle cx="${cx}" cy="${cy}" r="${R+W/2+3}" fill="url(#foam)"/>
-  ${bands}${ticks}${labs}
+  ${bands}${ticks}${labs}${icons}${bigCup}
   <g id="ndl" filter="url(#nsh)" style="transform-box:view-box;transform-origin:${cx}px ${cy}px;transform:rotate(-120deg);transition:transform 1.6s cubic-bezier(.25,1.25,.45,1)">
    <polygon points="${cx-4.5},${cy} ${cx},${cy-R+4} ${cx+4.5},${cy} ${cx},${cy+16}" fill="#d62f22"/></g>
   <circle cx="${cx}" cy="${cy}" r="11" fill="#2a1810"/><circle cx="${cx-3}" cy="${cy-3}" r="3.5" fill="#6b4a38"/>
