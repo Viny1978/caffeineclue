@@ -14,7 +14,7 @@
 <title>CaffeineClue</title>
 <meta name="claude:search" content="CaffeineClue by DuurveX-Tech is a caffeine meter and health companion app. A latte-style dial with a smoothly moving needle shows the caffeine in your body, and tabs add insights charts, sleep and symptom check-ins, hydration, tolerance and withdrawal tracking with a step-down plan, and an on-device AI coach that learns your personal caffeine half-life and answers questions like can I have a latte at 4pm. Dark espresso and latte colours, large drink buttons and a bottom tab bar, like a caffeine tracker, coffee timer or wellness app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#1a0f0a);--top:#2a1810;--crema:#e9c89f;--ink:light-dark(#22140d,#f3e7dc);--soft:light-dark(#7a6458,#b9a596);--card:light-dark(#fff,#26170f);--line:light-dark(#eadfd5,#3a281e);--ok:#3fbf7f;--warn:#f2a93b;--bad:#e5534b;--v:var(--ok);--sky:#8a7cff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -41,11 +41,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .verdict h1,.ph h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.05;font-weight:700}
 .why{margin:0 0 14px 30px;color:#d9c6b5;font-size:16px}
 .ph{margin-top:18px}.ph p{margin:6px 0 0;color:#d9c6b5}
-.gauge{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:18px;align-items:center}
+.gauge{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:18px;align-items:center}
 .gauge svg{width:100%;height:auto;display:block}
 .stats{display:grid;gap:10px}
 .st{border-top:1px solid #ffffff1f;padding-top:8px}.st small{display:block;color:#cbb5a2;font-size:13px}.st strong{font-size:22px;font-weight:600}
-@media(max-width:480px){.gauge{grid-template-columns:1fr}.gauge svg{max-width:280px;margin:0 auto}}
+@media(max-width:600px){.gauge{grid-template-columns:1fr}.gauge svg{max-width:360px;margin:0 auto}}
 </style>
 <header class="hero">
  <div class="wrap">
@@ -54,7 +54,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
    <div class="verdict"><span class="dot" id="dot"></span><h1 id="vTitle">Checking…</h1></div>
    <p class="why" id="vWhy"></p>
    <div class="gauge">
-    <svg viewBox="0 0 260 260" id="gSvg" role="img" aria-label="Caffeine in body now"></svg>
+    <svg viewBox="0 0 360 300" id="gSvg" role="img" aria-label="Caffeine in body now"></svg>
     <div class="stats">
      <div class="st"><small>Sleep-ready by</small><strong id="sSleep">–</strong></div>
      <div class="st"><small id="sFocusL">Focus boost</small><strong id="sFocus">–</strong></div>
@@ -428,41 +428,56 @@ function focusEnd(now,extra){
 const test=()=>S.drinks.find(d=>/coffee/i.test(d.n))||S.drinks[0]||{n:'Coffee',mg:95};
 
 let gBuilt=false,gShown=0,gRaf=0;
+const G={cx:165,cy:140,R:100,a0:170,sw:200};
 function gauge(mg){
  const max=Math.round(effLimit()*0.75),f=Math.min(1,Math.max(0,mg/max));
- const cx=130,cy=130,R=104,W=20,rad=d=>d*Math.PI/180;
- const pt=(d,r)=>[(cx+r*Math.cos(rad(d))).toFixed(2),(cy+r*Math.sin(rad(d))).toFixed(2)];
+ const {cx,cy,R,a0,sw}=G,rad=d=>d*Math.PI/180;
+ const pt=(d,r,ox=cx,oy=cy)=>[+(ox+r*Math.cos(rad(d))).toFixed(2),+(oy+r*Math.sin(rad(d))).toFixed(2)];
  if(!gBuilt){
-  const band=(a,b,col)=>{const[x1,y1]=pt(a,R),[x2,y2]=pt(b,R);return`<path d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}" stroke="${col}" stroke-width="${W}" fill="none"/>`};
-  const cols=['#f7e2bd','#f1c780','#eda24a','#e57232','#cf3a26'],names=['Empty','Low','Medium','High','Max'];
-  let bands='',ticks='',labs='';
-  for(let i=0;i<5;i++){bands+=band(150+48*i,150+48*(i+1),cols[i]);
-   const[lx,ly]=pt(174+48*i,64);labs+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#4a2814">${names[i]}</text>`}
-  for(let i=0;i<=20;i++){const d=150+12*i,big=i%4===0,[x1,y1]=pt(d,R+W/2),[x2,y2]=pt(d,R-W/2-(big?6:0));
-   ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4a2814" stroke-width="${big?3:1.4}" stroke-linecap="round"/>`}
-  const ink='#4a2814';
-  const cupI=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${ink}" stroke-width="${2/k}" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 -2h12v5a6 6 0 0 1-12 0z" fill="${ink}"/><path d="M6 0a3 3 0 0 1 0 6"/><path d="M-3 -6c-1.5-1.5 1.5-2.5 0-4M0 -6c-1.5-1.5 1.5-2.5 0-4M3 -6c-1.5-1.5 1.5-2.5 0-4"/></g>`;
-  const iconAt=(i,dy)=>{const[x,y]=pt(174+48*i,64);return[+x,+y-(dy||16)]};
-  let icons='';
-  {const[x,y]=iconAt(0,17);icons+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}" font-style="italic">z<tspan font-size="10" dy="-3">z</tspan><tspan font-size="8" dy="-3">z</tspan></text>`}
-  for(const i of [1,2,3]){const[x,y]=iconAt(i,18);icons+=cupI(x,y,1)}
-  {const[x,y]=iconAt(4,19);icons+=`<path transform="translate(${x} ${y})" d="M1-8L-5 1h4l-2 7 7-10h-4l2-6z" fill="#cf3a26" stroke="${ink}" stroke-width="1"/>`}
-  const bigCup=`<g fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
-   <path d="M${cx-30} ${cy-16}h60v14a30 22 0 0 1-60 0z"/><path d="M${cx+30} ${cy-10}a9 9 0 0 1 0 18"/>
-   <path d="M${cx-12} ${cy-26}c-6-6 6-10 0-17M${cx} ${cy-26}c-6-6 6-10 0-17M${cx+12} ${cy-26}c-6-6 6-10 0-17" stroke-width="2.6" opacity=".8"/></g>`;
-  $('gSvg').innerHTML=`<defs><radialGradient id="foam" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fbf1e2"/><stop offset=".72" stop-color="#f3dcbb"/><stop offset="1" stop-color="#c98a4e"/></radialGradient>
-  <filter id="nsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#2a1810" flood-opacity=".45"/></filter></defs>
-  <circle cx="${cx}" cy="${cy}" r="${R+W/2+8}" fill="#f6ede4"/><circle cx="${cx}" cy="${cy}" r="${R+W/2+3}" fill="url(#foam)"/>
-  ${bands}${ticks}${labs}${icons}${bigCup}
-  <g id="ndl" filter="url(#nsh)" style="transform-box:view-box;transform-origin:${cx}px ${cy}px;transform:rotate(-120deg);transition:transform 1.6s cubic-bezier(.25,1.25,.45,1)">
-   <polygon points="${cx-4.5},${cy} ${cx},${cy-R+4} ${cx+4.5},${cy} ${cx},${cy+16}" fill="#d62f22"/></g>
-  <circle cx="${cx}" cy="${cy}" r="11" fill="#2a1810"/><circle cx="${cx-3}" cy="${cy-3}" r="3.5" fill="#6b4a38"/>
-  <text id="gNum" x="${cx}" y="${cy+52}" text-anchor="middle" font-size="34" font-weight="700" fill="#3a1f10">0</text>
-  <text id="gSub" x="${cx}" y="${cy+70}" text-anchor="middle" font-size="12" fill="#6b4a38"></text>`;
+  const ink='#3d2112',W=13;
+  const arc=(r,d1,d2,col,w,extra='')=>{const[x1,y1]=pt(d1,r),[x2,y2]=pt(d2,r);return`<path d="M${x1} ${y1}A${r} ${r} 0 ${d2-d1>180?1:0} 1 ${x2} ${y2}" stroke="${col}" stroke-width="${w}" fill="none" ${extra}/>`};
+  const cols=['#f6dfb2','#f0c27a','#eea24b','#e6702f','#d23a22'],names=['Empty','Low','Medium','High','Max'],seg=sw/5;
+  let bands='';for(let i=0;i<5;i++)bands+=arc(R,a0+seg*i,a0+seg*(i+1)+.4,cols[i],W);
+  let ticks='';for(let i=0;i<=5;i++){const d=a0+seg*i,[x1,y1]=pt(d,R+W/2+1),[x2,y2]=pt(d,R-W/2-7);ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`}
+  const cupI=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${ink}" stroke-width="${1.8/k}" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 -2h12v5a6 6 0 0 1-12 0z" fill="${ink}"/><path d="M6 0a3 3 0 0 1 0 6"/><path d="M-3 -6c-1.5-1.5 1.5-2.5 0-4M0 -6c-1.5-1.5 1.5-2.5 0-4M3 -6c-1.5-1.5 1.5-2.5 0-4"/></g>`;
+  let labs='';
+  for(let i=0;i<5;i++){const d=a0+seg*(i+.5),[x,y]=pt(d,R-30);
+   labs+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ink}">${names[i]}</text>`;
+   if(i===0)labs+=`<text x="${x-2}" y="${y-9}" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}" font-style="italic">z<tspan font-size="10" dy="-3">z</tspan><tspan font-size="8" dy="-3">z</tspan></text>`;
+   else if(i===4)labs+=`<g transform="translate(${x} ${y-13})"><path d="M1-9L-5 0h4l-2 7 7-10h-4l2-6z" fill="#d23a22" stroke="${ink}" stroke-width=".8"/></g>`;
+   else labs+=cupI(x,y-15,1)}
+  const fR=128;
+  $('gSvg').innerHTML=`<defs>
+   <radialGradient id="foam" cx="50%" cy="44%" r="58%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#f8ead0"/><stop offset=".82" stop-color="#ecc48a"/><stop offset=".93" stop-color="#c47a36"/><stop offset="1" stop-color="#8f4f1f"/></radialGradient>
+   <radialGradient id="porc" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".85" stop-color="#f2efea"/><stop offset="1" stop-color="#cfc8be"/></radialGradient>
+   <linearGradient id="hdl" x1="0" x2="1"><stop offset="0" stop-color="#d9d3ca"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#cfc8be"/></linearGradient>
+   <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .27  0 0 0 0 .12  0 0 0 -1.6 1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+   <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity=".45"/></filter>
+   <filter id="nsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#2a1810" flood-opacity=".45"/></filter>
+   <clipPath id="fclip"><circle cx="${cx}" cy="150" r="${fR}"/></clipPath></defs>
+  <g filter="url(#sh)">
+   <path d="M${cx+125} 105 C${cx+205} 95, ${cx+205} 205, ${cx+125} 195" fill="none" stroke="url(#hdl)" stroke-width="26" stroke-linecap="round"/>
+   <circle cx="${cx}" cy="150" r="146" fill="url(#porc)"/></g>
+  <circle cx="${cx}" cy="150" r="${fR+4}" fill="#e9e3da"/>
+  <circle cx="${cx}" cy="150" r="${fR}" fill="url(#foam)"/>
+  <g clip-path="url(#fclip)" opacity=".3"><rect x="${cx-fR}" y="${150-fR}" width="${fR*2}" height="${fR*2}" fill="#000" filter="url(#grain)"/></g>
+  ${arc(R+W/2+1.5,a0-1,a0+sw+1,ink,2.6,'stroke-linecap="round"')}${arc(R-W/2-1.5,a0-1,a0+sw+1,ink,1.6,'opacity=".6"')}
+  ${bands}${ticks}${labs}
+  <g fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+   <path d="M${cx-12} ${cy-26}c-6-6 6-10 0-17M${cx} ${cy-28}c-6-6 6-10 0-17M${cx+12} ${cy-26}c-6-6 6-10 0-17" stroke-width="2.6"/>
+   <path d="M${cx-31} ${cy-9}H${cx+31}M${cx-28} ${cy-9}Q${cx-28} ${cy+20} ${cx-8} ${cy+22}H${cx+8}Q${cx+28} ${cy+20} ${cx+28} ${cy-9}M${cx+28} ${cy-3}a8 8 0 0 1 0 15" stroke-width="3"/></g>
+  <g id="ndl" filter="url(#nsh)" style="transform-box:view-box;transform-origin:${cx}px ${cy}px;transform:rotate(-100deg);transition:transform 1.6s cubic-bezier(.25,1.25,.45,1)">
+   <polygon points="${cx-5},${cy} ${cx},${cy-R+6} ${cx+5},${cy} ${cx},${cy+14}" fill="#d62f22"/></g>
+  <circle cx="${cx}" cy="${cy}" r="12" fill="#2a1810"/><circle cx="${cx-3.5}" cy="${cy-3.5}" r="4" fill="#6b4a38"/>
+  <text x="${cx}" y="${cy+48}" text-anchor="middle" fill="${ink}"><tspan id="gNum" font-size="24" font-weight="800">0</tspan><tspan font-size="12" font-weight="600" dx="3">mg</tspan></text>
+  <text id="gSub" x="${cx}" y="${cy+61}" text-anchor="middle" font-size="10.5" fill="#6b4a38"></text>
+  <text x="${cx}" y="${cy+95}" text-anchor="middle" font-family="Lobster, 'Brush Script MT', 'Segoe Script', cursive" font-style="normal" font-size="35" fill="${ink}">CaffeineClue</text>
+  <path d="M${cx-78} ${cy+106}Q${cx} ${cy+94} ${cx+80} ${cy+102}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>
+  ${[[-22,0,-20],[0,-2,10],[22,0,25]].map(([dx,dy,r])=>`<g transform="translate(${cx+dx} ${cy+121+dy}) rotate(${r})"><ellipse rx="10" ry="6.5" fill="#4a2814"/><path d="M-8 1Q0 -3 8 1" stroke="#2a1309" stroke-width="1.6" fill="none"/></g>`).join('')}`;
   gBuilt=true;
  }
- const n=$('ndl');requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.transform=`rotate(${(-120+240*f).toFixed(1)}deg)`}));
- $('gSub').textContent=level(Date.now()+10*60000)>mg+1?'mg now · rising':'mg in you now';
+ const n=$('ndl');requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.transform=`rotate(${(-100+200*f).toFixed(1)}deg)`}));
+ $('gSub').textContent=level(Date.now()+10*60000)>mg+1?'in you now · rising':'in you now';
  $('gSvg').setAttribute('aria-label',`About ${Math.round(mg)} mg of caffeine in your body now`);
  const from=gShown,to=mg,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1400;
  cancelAnimationFrame(gRaf);
