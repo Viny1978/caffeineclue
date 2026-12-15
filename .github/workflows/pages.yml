@@ -1,4 +1,5 @@
 name: Deploy web app to GitHub Pages
+# Deploys www/ to https://viny1978.github.io/caffeineclue/
 
 on:
   push:
