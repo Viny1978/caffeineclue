@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>CaffeineClue</title>
-<meta name="claude:search" content="CaffeineClue is a one-glance caffeine meter app. You pick a category such as coffee, tea, energy drinks, soda, chocolate or supplements and tap a drink to log it, each labelled low to very high caffeine, and choose a cup, mug, can or bottle size so the milligrams adjust automatically and the app shows how much caffeine is in your body now, a coffee yes or no verdict, when your focus boost fades, your last call for coffee and when you will be ready to sleep. It has a dark espresso-brown screen with a big gauge, a day curve and large drink buttons, like a minimal caffeine tracker or coffee timer.">
+<meta name="claude:search" content="CaffeineClue is a one-glance caffeine meter app. You pick a category such as coffee, tea, energy drinks, soda, chocolate or supplements and tap a drink to log it, each labelled low to very high caffeine, and choose a cup, mug, can or bottle size so the milligrams adjust automatically and the app shows how much caffeine is in your body now, a coffee yes or no verdict, when your focus boost fades, your last call for coffee and when you will be ready to sleep. It has a dark espresso-brown screen with a latte-style dial whose needle sweeps smoothly from empty to max, a day curve and large drink buttons, like a minimal caffeine tracker or coffee timer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,11 +38,11 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .dot{width:18px;height:18px;border-radius:50%;background:var(--v);box-shadow:0 0 0 6px color-mix(in srgb,var(--v) 25%,transparent);flex:none}
 .verdict h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.05;font-weight:700}
 .why{margin:0 0 14px 30px;color:#d9c6b5;font-size:16px}
-.gauge{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;align-items:center}
+.gauge{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:18px;align-items:center}
 .gauge svg{width:100%;height:auto;display:block}
 .stats{display:grid;gap:10px}
 .st{border-top:1px solid #ffffff1f;padding-top:8px}.st small{display:block;color:#cbb5a2;font-size:13px}.st strong{font-size:22px;font-weight:600}
-@media(max-width:420px){.gauge{grid-template-columns:1fr}.gauge svg{max-width:220px;margin:0 auto}}
+@media(max-width:480px){.gauge{grid-template-columns:1fr}.gauge svg{max-width:280px;margin:0 auto}}
 </style>
 <header class="hero">
  <div class="wrap">
@@ -50,7 +50,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <div class="verdict"><span class="dot" id="dot"></span><h1 id="vTitle">Checking…</h1></div>
   <p class="why" id="vWhy"></p>
   <div class="gauge">
-   <svg viewBox="0 0 200 200" id="gSvg" role="img" aria-label="Caffeine in body now"></svg>
+   <svg viewBox="0 0 260 260" id="gSvg" role="img" aria-label="Caffeine in body now"></svg>
    <div class="stats">
     <div class="st"><small>Sleep-ready by</small><strong id="sSleep">–</strong></div>
     <div class="st"><small id="sFocusL">Focus boost</small><strong id="sFocus">–</strong></div>
@@ -222,15 +222,37 @@ function focusEnd(now,extra){
 }
 const test=()=>S.drinks.find(d=>/coffee/i.test(d.n))||S.drinks[0]||{n:'Coffee',mg:95};
 
+let gBuilt=false,gShown=0,gRaf=0;
 function gauge(mg){
- const max=Math.max(S.limit*0.75,mg*1.1),f=Math.min(1,mg/max);
- const a0=Math.PI*0.75,sweep=Math.PI*1.5,r=78,cx=100,cy=104;
- const pt=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
- const arc=(a,b)=>{const[p,q]=pt(a),[s,u]=pt(b);return`M${p} ${q}A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${s} ${u}`};
- $('gSvg').innerHTML=`<path d="${arc(a0,a0+sweep)}" fill="none" stroke="#ffffff22" stroke-width="16" stroke-linecap="round"/>
- ${f>0.005?`<path d="${arc(a0,a0+sweep*f)}" fill="none" stroke="var(--v)" stroke-width="16" stroke-linecap="round"/>`:''}
- <text x="100" y="104" text-anchor="middle" fill="#f6ebe0" font-size="46" font-weight="700">${Math.round(mg)}</text>
- <text x="100" y="130" text-anchor="middle" fill="#cbb5a2" font-size="14">${level(Date.now()+10*60000)>mg+1?'mg now · rising':'mg in you now'}</text>`;
+ const max=Math.round(S.limit*0.75),f=Math.min(1,Math.max(0,mg/max));
+ const cx=130,cy=130,R=104,W=20,rad=d=>d*Math.PI/180;
+ const pt=(d,r)=>[(cx+r*Math.cos(rad(d))).toFixed(2),(cy+r*Math.sin(rad(d))).toFixed(2)];
+ if(!gBuilt){
+  const band=(a,b,col)=>{const[x1,y1]=pt(a,R),[x2,y2]=pt(b,R);return`<path d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}" stroke="${col}" stroke-width="${W}" fill="none"/>`};
+  const cols=['#f7e2bd','#f1c780','#eda24a','#e57232','#cf3a26'],names=['Empty','Low','Medium','High','Max'];
+  let bands='',ticks='',labs='';
+  for(let i=0;i<5;i++){bands+=band(150+48*i,150+48*(i+1),cols[i]);
+   const[lx,ly]=pt(174+48*i,70);labs+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#4a2814">${names[i]}</text>`}
+  for(let i=0;i<=20;i++){const d=150+12*i,big=i%4===0,[x1,y1]=pt(d,R+W/2),[x2,y2]=pt(d,R-W/2-(big?6:0));
+   ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4a2814" stroke-width="${big?3:1.4}" stroke-linecap="round"/>`}
+  $('gSvg').innerHTML=`<defs><radialGradient id="foam" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fbf1e2"/><stop offset=".72" stop-color="#f3dcbb"/><stop offset="1" stop-color="#c98a4e"/></radialGradient>
+  <filter id="nsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#2a1810" flood-opacity=".45"/></filter></defs>
+  <circle cx="${cx}" cy="${cy}" r="${R+W/2+8}" fill="#f6ede4"/><circle cx="${cx}" cy="${cy}" r="${R+W/2+3}" fill="url(#foam)"/>
+  ${bands}${ticks}${labs}
+  <g id="ndl" filter="url(#nsh)" style="transform-box:view-box;transform-origin:${cx}px ${cy}px;transform:rotate(-120deg);transition:transform 1.6s cubic-bezier(.25,1.25,.45,1)">
+   <polygon points="${cx-4.5},${cy} ${cx},${cy-R+4} ${cx+4.5},${cy} ${cx},${cy+16}" fill="#d62f22"/></g>
+  <circle cx="${cx}" cy="${cy}" r="11" fill="#2a1810"/><circle cx="${cx-3}" cy="${cy-3}" r="3.5" fill="#6b4a38"/>
+  <text id="gNum" x="${cx}" y="${cy+52}" text-anchor="middle" font-size="34" font-weight="700" fill="#3a1f10">0</text>
+  <text id="gSub" x="${cx}" y="${cy+70}" text-anchor="middle" font-size="12" fill="#6b4a38"></text>`;
+  gBuilt=true;
+ }
+ const n=$('ndl');requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.transform=`rotate(${(-120+240*f).toFixed(1)}deg)`}));
+ $('gSub').textContent=level(Date.now()+10*60000)>mg+1?'mg now · rising':'mg in you now';
+ $('gSvg').setAttribute('aria-label',`About ${Math.round(mg)} mg of caffeine in your body now`);
+ const from=gShown,to=mg,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1400;
+ cancelAnimationFrame(gRaf);
+ const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=1-Math.pow(1-k,3);gShown=from+(to-from)*e;$('gNum').textContent=Math.round(gShown);if(k<1)gRaf=requestAnimationFrame(step)};
+ gRaf=requestAnimationFrame(step);
 }
 
 function curve(){
