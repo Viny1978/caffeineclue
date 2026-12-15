@@ -1,7 +1,7 @@
 // CaffeineClue offline support: caches the app so it opens without internet.
-const CACHE = 'caffeineclue-v3';
+const CACHE = 'caffeineclue-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './privacy.html'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './privacy.html', './try/', './share.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
