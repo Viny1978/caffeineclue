@@ -155,7 +155,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   </div>
   <div class="card"><h3>Predictions</h3><p class="mut" style="margin-bottom:10px">From your logs and your learned caffeine half-life.</p><div class="pred" id="preds"></div></div>
   <div class="card"><h3>When you drink</h3><p class="mut" id="hourNote">Caffeine by hour of day, last 14 days.</p><div class="hours" id="hours" style="margin-top:10px"></div><div class="hlab"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div></div>
-  <div class="card"><h3>What triggers your symptoms</h3><p class="mut" style="margin-bottom:8px">Caffeine in your body when symptoms were logged, and the drink you had most often in the 3 hours before.</p><div id="trigs"></div></div>
+  <div class="card"><h3>What came before your symptoms</h3><p class="mut" style="margin-bottom:8px">Caffeine in your body when symptoms were logged, and the drink you had most often in the 3 hours before. This shows timing only, not cause.</p><div id="trigs"></div></div>
  </section>
 </main>
 
@@ -190,6 +190,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
    <div class="scale" id="energy" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
    <div class="chips" id="syms"></div>
    <div id="symAlert" class="alert" style="margin-top:12px" hidden><strong>Racing heart?</strong> Sit down, breathe slowly and stop caffeine for today. If you have chest pain, fainting or trouble breathing, call 911 now.</div>
+   <div id="acidNote" class="alert" style="margin-top:12px" hidden><strong>Acidity logged</strong> CaffeineClue only tracks how you feel and shows what came before it. It can't tell you the cause or diagnose a condition. See a doctor if heartburn happens twice a week or more, or comes with trouble swallowing, vomiting or weight loss. Chest pain can feel like heartburn: if it comes with sweating, shortness of breath or pain in your arm or jaw, call 911.</div>
    <ul class="symlog" id="symlog"></ul>
   </div>
   <div class="card">
@@ -580,7 +581,7 @@ function renderInsights(){
 }
 
 // ---------- Health ----------
-const SYML={jitters:'Jitters',heart:'Racing heart',headache:'Headache',anxious:'Anxious',stomach:'Upset stomach',sleepless:"Can't sleep",tired:'Crash / tired'};
+const SYML={jitters:'Jitters',heart:'Racing heart',headache:'Headache',anxious:'Anxious',stomach:'Upset stomach',acid:'Acidity / heartburn',sleepless:"Can't sleep",tired:'Crash / tired'};
 const QW=['Awful','Poor','Okay','Good','Great'];
 function renderHealth(){
  const now=Date.now(),tk=dkey(now),ck=S.checks.find(c=>c.d===tk);
@@ -595,6 +596,7 @@ function renderHealth(){
  const recent=S.sym.filter(s=>s.t>now-7*D).sort((a,b)=>b.t-a.t).slice(0,6);
  $('symlog').innerHTML=recent.map(s=>`<li><time>${new Date(s.t).toLocaleDateString([],{weekday:'short'})} ${fmt(s.t)}</time><span>${esc(SYML[s.k]||s.k)} <span class="mut">· ${Math.round(s.L||0)} mg in you</span></span></li>`).join('');
  $('symAlert').hidden=!S.sym.some(s=>s.k==='heart'&&s.t>now-2*H);
+ $('acidNote').hidden=!S.sym.some(s=>s.k==='acid'&&s.t>now-24*H);
  // water
  const goal=S.pf.lb?clamp(Math.round(S.pf.lb*0.5/8),6,16):8,w=S.water[tk]||0,f=Math.min(1,w/goal);
  const cafDr=S.log.filter(d=>d.t>=dayStart()&&!d.sample).length;
@@ -655,6 +657,10 @@ function tips(){
  out.push(['Timing',last?`Your last ${T.n.toLowerCase()} today should be before ${fmt(last)} to protect sleep.`:`Caffeine is done for today if you want good sleep. Try decaf or herbal tea.`]);
  const jit=S.sym.filter(s=>s.k==='jitters'||s.k==='heart'||s.k==='anxious');
  if(jit.length>=2){const avg=jit.reduce((a,s)=>a+(s.L||0),0)/jit.length;out.push(['Body',`Jitters and racing heart showed up at about ${Math.round(avg)} mg in your body. Split big drinks into two smaller ones to stay under it.`])}
+ const ac=S.sym.filter(s=>s.k==='acid');
+ if(ac.length>=2){const dr={};let near=0;for(const a of ac){let hit=false;for(const d of S.log)if(d.t<=a.t&&d.t>=a.t-3*H&&!d.sample){const nm=d.n.replace(/ \(.*\)$/,'');dr[nm]=(dr[nm]||0)+1;hit=true}if(hit)near++}
+  const top=Object.entries(dr).sort((a,b)=>b[1]-a[1])[0];
+  out.push(['Acidity',`You logged acidity ${ac.length} times${near?`, ${near} of them within 3 hours of a drink${top?` (most often ${top[0].toLowerCase()})`:''}`:', mostly with no drink in the 3 hours before'}. This shows timing, not cause. If you want to check, try a week with a smaller cup or with food and keep logging. See a doctor if it happens twice a week or more.`])}
  const lowE=S.feel.filter(f=>f.e===1);if(lowE.length>=2){const hs=lowE.map(f=>new Date(f.t).getHours()),avg=Math.round(hs.reduce((a,b)=>a+b,0)/hs.length);
   out.push(['Energy',`You usually feel low around ${new Date(2000,0,1,avg).toLocaleTimeString([],{hour:'numeric'})}. A small drink 30 minutes before beats a big one after the crash.`])}
  if(st.tol>=65)out.push(['Tolerance','Your tolerance is high, so each cup does less. A slow step-down for two weeks resets it. Try the plan in Health.']);
@@ -705,6 +711,8 @@ function ask(q){
  say('me',q);const s=q.toLowerCase(),now=Date.now(),bed=bedtime(),LIM=effLimit();
  const today=S.log.filter(d=>d.t>=dayStart()).reduce((a,d)=>a+d.mg,0);
  if(/chest pain|faint|passed out|pass out|can.?t breathe|trouble breathing|heart attack|seizure|overdose/.test(s)){bot('This could be serious. Call 911 now, or have someone take you to the emergency room. Stop all caffeine. If you took caffeine pills or powder, tell them how much.');return}
+ if(/acid|heartburn|reflux|gerd|indigestion/.test(s)){const n=S.sym.filter(x=>x.k==='acid').length;
+  bot(`Studies on coffee, tea and heartburn are mixed. Large reviews haven't found a clear link for most people, but some people do notice it, and decaf can bother them too, so it isn't only the caffeine. ${n?`You've logged acidity ${n} time${n===1?'':'s'}; Insights shows what you drank before each one.`:'Tap "Acidity / heartburn" in Health when it happens and Insights will show what you drank before it.'} I can't diagnose reflux or tell you the cause. See a doctor if it happens twice a week or more, or with trouble swallowing or vomiting. Chest pain with sweating or shortness of breath: call 911.`);return}
  if(/last (call|coffee|cup|drink|caffeine)|latest|cut.?off|stop drinking|when should i stop/.test(s)){const T=test();let last=null;for(let t=now;t<bed;t+=15*60000)if(level(bed,{mg:T.mg,t})<S.sleep)last=t;
   bot(last?`Your last ${T.n.toLowerCase()} today should be before ${fmt(last)}. After that, it would still be above ${S.sleep} mg in you at ${fmt(bed)}.`:`It's already past your cutoff for tonight. Anything with caffeine now will still be in you at bedtime. Decaf or herbal tea is the move.`);return}
  const d=findDrink(s),tq=parseTime(s);

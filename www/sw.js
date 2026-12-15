@@ -1,5 +1,5 @@
 // CaffeineClue offline support: caches the app so it opens without internet.
-const CACHE = 'caffeineclue-v6';
+const CACHE = 'caffeineclue-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './privacy.html', './try/', './share.png', './fonts/outfit-latin-400-normal.woff2', './fonts/outfit-latin-600-normal.woff2', './fonts/outfit-latin-700-normal.woff2'];
 
